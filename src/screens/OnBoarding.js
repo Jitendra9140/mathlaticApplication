@@ -12,29 +12,30 @@ import {
 import Swiper from 'react-native-swiper';
 import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '../context/ThemeContext'; // ✅ Import theme
+import { useTheme } from '../context/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 const RF = (size) => (size * width) / 375;
 
-const slides = [
+export const getSlides = (t) => [
   {
     id: 1,
     image: require('../assets/1.png'),
-    description: 'Boost your mental math and reflexes.',
-    buttonText: 'Next',
+    description: t('onboarding.slide1.description'),
+    buttonText: t('onboarding.slide1.button'),
   },
   {
     id: 2,
     image: require('../assets/2.png'),
-    description: "Put on your gym shoes and let's get working.",
-    buttonText: 'Next',
+    description: t('onboarding.slide2.description'),
+    buttonText: t('onboarding.slide2.button'),
   },
   {
     id: 3,
     image: require('../assets/3.png'),
-    description: 'And Remember - Every Second Counts.',
-    buttonText: `Let's Play`,
+    description: t('onboarding.slide3.description'),
+    buttonText: t('onboarding.slide3.button'),
   },
 ];
 
@@ -45,6 +46,9 @@ const OnBoarding = ({ navigation }) => {
   const [index, setIndex] = useState(0);
   const insets = useSafeAreaInsets();
   const { theme } = useTheme(); // ✅ Get theme
+  const { t } = useTranslation();
+  
+  const slides = getSlides(t);
 
   const handleButtonPress = () => {
     if (index < slides.length - 1) {

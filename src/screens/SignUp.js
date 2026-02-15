@@ -38,26 +38,36 @@ const { width, height } = Dimensions.get('window');
 //   size + (scale * size - size) * factor;
 // const normalize = size => Math.round(moderateScale(size));
 
+import { useTranslation } from 'react-i18next';
+
+// ✅ Import Context if needed (though not used in snippet)
+// import { AuthContext } from '../context/AuthProvider';
+
 export default function SignUp() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
+  
+  /* ================= STATE ================= */
   const [username, setUserName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [country, setCountry] = useState('');
-  const [countryFlag, setCountryFlag] = useState('');
-  const [dateOfBirth, setDateOfBirth] = useState('');
-  const [otp, setotp] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-
   const [gender, setGender] = useState('');
   const [showGenderOptions, setShowGenderOptions] = useState(false);
-  const [showYearPicker, setShowYearPicker] = useState(false); // ✅ Year Picker State
-  const [errors, setErrors] = useState({});
+  const [dateOfBirth, setDateOfBirth] = useState('');
+  const [showYearPicker, setShowYearPicker] = useState(false);
   const [isTicked, setIsTicked] = useState(false);
   const [tncError, setTncError] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [country, setCountry] = useState('India');
+  const [countryFlag, setCountryFlag] = useState('🇮🇳');
 
+  // Generate years (Current year down to 100 years ago)
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: 100 }, (_, i) => (currentYear - i).toString());
 
+  /* ================= INITIALIZATION ================= */
   useEffect(() => {
     getUserLocation();
   }, []);
@@ -81,30 +91,13 @@ export default function SignUp() {
       if (permission === RESULTS.GRANTED) {
         Geolocation.getCurrentPosition(
           async position => {
-            const { latitude, longitude } = position.coords;
-
-            const response = await fetch(
-              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`,
-            );
-            const data = await response.json();
-
-            if (data) {
-              const countryName = data.countryName || '';
-              const countryCode = data.countryCode || '';
-              // const flag = getFlagEmoji(countryCode);
-
-              // ❌ NO CITY  
-              // ONLY COUNTRY
-              setCountry(countryName);
-              // setCountryFlag(flag);
-            }
           },
           error => {
             console.log(error);
             Toast.show({
               type: 'error',
-              text1: 'Location Error',
-              text2: 'Unable to fetch your location automatically',
+              text1: t('auth.locationError'),
+              text2: t('auth.locationErrorMsg'),
             });
           },
           { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
@@ -112,8 +105,8 @@ export default function SignUp() {
       } else {
         Toast.show({
           type: 'info',
-          text1: 'Permission Denied',
-          text2: 'Please enable location access in settings',
+          text1: t('auth.permissionDenied'),
+          text2: t('auth.permissionDeniedMsg'),
         });
       }
     } catch (err) {
@@ -121,20 +114,10 @@ export default function SignUp() {
     }
   };
 
-  // const getFlagEmoji = countryCode => {
-  //   if (!countryCode) return '';
-  //   return countryCode
-  //     .toUpperCase()
-  //     .replace(/./g, char => String.fromCodePoint(127397 + char.charCodeAt(0)));
-  // };
-
-  // Generate years (Current year down to 100 years ago)
-  const currentYear = new Date().getFullYear();
-  const years = Array.from({ length: 100 }, (_, i) => (currentYear - i).toString());
-
-  const validateEmail = email => {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return regex.test(email);
+  /* ================= HELPERS ================= */
+  const validateEmail = (email) => {
+    const re = /\S+@\S+\.\S+/;
+    return re.test(email);
   };
 
   const handleSignUp = async () => {
@@ -149,13 +132,13 @@ export default function SignUp() {
     }
 
     // ✅ Frontend validations
-    if (!username.trim()) tempErrors.username = 'Username is required';
-    if (!email.trim()) tempErrors.email = 'Email is required';
+    if (!username.trim()) tempErrors.username = t('errors.usernameRequired');
+    if (!email.trim()) tempErrors.email = t('errors.emailRequired');
     else if (!validateEmail(email))
-      tempErrors.email = 'Invalid email format';
+      tempErrors.email = t('errors.emailInvalid');
 
     if (!password.trim())
-      tempErrors.password = 'Password is required';
+      tempErrors.password = t('errors.passwordRequired');
 
     if (Object.keys(tempErrors).length > 0) {
       setErrors(tempErrors);
@@ -188,8 +171,8 @@ export default function SignUp() {
       if (response.status === 400 && data.message && data.message.includes('OTP already sent')) {
         Toast.show({
           type: 'info',
-          text1: 'OTP Already Sent',
-          text2: 'Redirecting to verification screen...',
+          text1: t('auth.otpAlreadySent'),
+          text2: t('auth.redirectingToVerification'),
         });
 
         navigation.navigate('EmailVerification', {
@@ -215,8 +198,8 @@ export default function SignUp() {
       // ✅ SUCCESS → OTP SENT
       Toast.show({
         type: 'success',
-        text1: 'OTP Sent',
-        text2: `OTP sent to ${email}`,
+        text1: t('auth.otpSent'),
+        text2: `${t('auth.otpSent')} ${email}`, // Or specific key if needed
       });
 
       // console.log("GenderHHHHHHHHHHHHHHHHHHHHHHh", gender)
@@ -235,8 +218,8 @@ export default function SignUp() {
     } catch (error) {
       Toast.show({
         type: 'error',
-        text1: 'Network Error',
-        text2: 'Please try again later',
+        text1: t('errors.networkError'),
+        text2: t('notifications.tryAgainLater'),
       });
     }
   };
@@ -274,7 +257,7 @@ export default function SignUp() {
     if (Object.keys(fieldErrors).length === 0 && data.message) {
       Toast.show({
         type: 'error',
-        text1: 'Sign Up Failed',
+        text1: t('auth.signupError'),
         text2: data.message,
       });
     }
@@ -292,11 +275,11 @@ export default function SignUp() {
           keyboardShouldPersistTaps="handled">
 
           <View style={styles.formContainer}>
-            <AuthHeader title="Sign - Up" />
+            <AuthHeader title={t('auth.signUpTitle')} />
 
             <InputField
               icon={require('../assets/gender.png')}
-              placeholder="Username *"
+              placeholder={t('auth.username') + ' *'}
               value={username}
               onChangeText={setUserName}
               error={errors.username}
@@ -304,7 +287,7 @@ export default function SignUp() {
 
             <InputField
               icon={require('../assets/face.png')}
-              placeholder="Email *"
+              placeholder={t('auth.email') + ' *'}
               value={email}
               onChangeText={text => {
                 setEmail(text);
@@ -330,7 +313,7 @@ export default function SignUp() {
               />
               <TextInput
                 style={styles.input}
-                placeholder="Enter your Password *"
+                placeholder={t('auth.password') + ' *'}
                 placeholderTextColor="#94A3B8"
                 value={password}
                 onChangeText={text => {
@@ -374,7 +357,7 @@ export default function SignUp() {
                       styles.input1,
                       { color: gender ? 'white' : '#94A3B8' },
                     ]}>
-                    {gender ? (gender === 'other' ? 'Others' : gender.charAt(0).toUpperCase() + gender.slice(1)) : 'Select Gender'}
+                    {gender ? (gender === 'other' ? t('gender.others') : t(`gender.${gender.toLowerCase()}`)) : t('gender.selectGender')}
                   </Text>
                 </View>
                 <MaterialIcons
@@ -391,9 +374,9 @@ export default function SignUp() {
               {showGenderOptions && (
                 <View style={styles.dropdownOptions}>
                   {[
-                    { label: 'Male', value: 'male' },
-                    { label: 'Female', value: 'female' },
-                    { label: 'Others', value: 'other' }
+                    { label: t('gender.male'), value: 'male' },
+                    { label: t('gender.female'), value: 'female' },
+                    { label: t('gender.others'), value: 'other' }
                   ].map(option => (
                     <TouchableOpacity
                       key={option.value}
@@ -420,7 +403,7 @@ export default function SignUp() {
                 onPress={() => setShowYearPicker(true)}
               >
                 <Text style={{ color: dateOfBirth ? 'white' : '#94A3B8', fontSize: normalizeFont(16) }}>
-                  {dateOfBirth || 'Year of Birth'}
+                  {dateOfBirth || t('date.yearOfBirth')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -442,18 +425,18 @@ export default function SignUp() {
                 onPress={() => {
                   navigation.navigate('TermsAndConditions');
                 }}>
-                <Text style={styles.tncText}>Please Read T&C</Text>
+                <Text style={styles.tncText}>{t('auth.pleaseReadTnC')}</Text>
               </TouchableOpacity>
             </View>
 
             <TouchableOpacity style={styles.loginButton} onPress={handleSignUp}>
-              <Text style={styles.loginButtonText}>Sign - Up</Text>
+              <Text style={styles.loginButtonText}>{t('auth.signUpTitle')}</Text>
             </TouchableOpacity>
 
             <Toast />
             <View style={styles.dividerContainer}>
               <View style={styles.divider} />
-              <Text style={styles.dividerText}>or continue with</Text>
+              <Text style={styles.dividerText}>{t('auth.orContinueWith')}</Text>
               <View style={styles.divider} />
             </View>
 
@@ -461,7 +444,7 @@ export default function SignUp() {
               <TouchableOpacity
                 style={styles.socialButton}
                 onPress={() =>
-                  Toast.show({ type: 'info', text1: 'Google login coming soon' })
+                  Toast.show({ type: 'info', text1: t('auth.googleLoginComingSoon') })
                 }>
                 <Icon6 name="google" size={normalizeFont(20)} color="#fff" />
               </TouchableOpacity>
@@ -471,7 +454,7 @@ export default function SignUp() {
                 onPress={() =>
                   Toast.show({
                     type: 'info',
-                    text1: 'Twitter login coming soon',
+                    text1: t('auth.twitterLoginComingSoon'),
                   })
                 }>
                 <Icon6 name="x-twitter" size={normalizeFont(20)} color="#fff" />
@@ -482,7 +465,7 @@ export default function SignUp() {
                 onPress={() =>
                   Toast.show({
                     type: 'info',
-                    text1: 'Facebook login coming soon',
+                    text1: t('auth.facebookLoginComingSoon'),
                   })
                 }>
                 <Icon6 name="facebook" size={normalizeFont(20)} color="#fff" />
@@ -491,8 +474,8 @@ export default function SignUp() {
 
             <TouchableOpacity onPress={() => navigation.navigate('Login')}>
               <Text style={styles.registerText}>
-                Already a member?{' '}
-                <Text style={styles.registerLink}>Sign - In</Text>
+                {t('auth.alreadyHaveAccount')} {' '}
+                <Text style={styles.registerLink}>{t('auth.signInTitle')}</Text>
               </Text>
             </TouchableOpacity>
           </View>
@@ -510,7 +493,7 @@ export default function SignUp() {
                 style={styles.modalContentGradient}
               >
                 <View style={styles.titleContainer}>
-                  <Text style={styles.modalTitle}>Select Year</Text>
+                  <Text style={styles.modalTitle}>{t('date.selectYear')}</Text>
                   <TouchableOpacity
                     style={styles.headerCloseIcon}
                     onPress={() => setShowYearPicker(false)}

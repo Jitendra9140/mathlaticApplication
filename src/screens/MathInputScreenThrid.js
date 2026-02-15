@@ -12,6 +12,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/Ionicons';
 import FastImage from 'react-native-fast-image';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 const scale = (size) => (width / 375) * size;
@@ -19,6 +20,7 @@ const scaleFont = (size) => size * PixelRatio.getFontScale();
 
 const MathInputScreenThrid = () => {
     const navigation = useNavigation();
+    const { t } = useTranslation();
     const [input, setInput] = useState('');
     const [showSuccess, setShowSuccess] = useState(false); // success image state
     const [isPaused, setIsPaused] = useState(false);
@@ -95,7 +97,7 @@ const MathInputScreenThrid = () => {
             </View>
 
             {/* Title */}
-            <Text style={styles.title}>QUICK CALCULATION</Text>
+            <Text style={styles.title}>{t('mathInput.quickCalculation')}</Text>
 
             {/* Equation */}
             <View style={styles.equationContainer}>
@@ -116,7 +118,7 @@ const MathInputScreenThrid = () => {
                             {isSpecial ? (
                                 <View style={styles.specialButton}>
                                     <Text style={styles.specialText}>
-                                        {item === 'Del' ? '⌫' : item}
+                                        {item === 'Del' ? '⌫' : t('mathInput.clear')}
                                     </Text>
                                 </View>
                             ) : (

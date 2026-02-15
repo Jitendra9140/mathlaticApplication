@@ -17,6 +17,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CustomHeader from '../components/CustomHeader';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 const scale = width / 375;
@@ -30,6 +31,7 @@ const ThemeSelectorScreen = () => {
   const { theme, changeTheme } = useTheme();
   const [selectedTab, setSelectedTab] = useState('colors');
   const insets = useSafeAreaInsets(); // ✅ Hook
+  const { t } = useTranslation();
 
   const handleNext = () => {
     navigation.replace('AddFriendScreen');
@@ -41,7 +43,7 @@ const ThemeSelectorScreen = () => {
         {/* Custom Header with full width separator */}
         <View style={{ width: '100%', marginBottom: 10 }}>
           <CustomHeader
-            title="THEME"
+            title={t('theme.title')}
             onBack={() => {
               if (from === 'onboarding') {
                 // unexpected, usually no back here or handle differently
@@ -67,7 +69,7 @@ const ThemeSelectorScreen = () => {
                   styles.toggleText,
                   selectedTab === 'colors' && styles.activeToggleText,
                 ]}>
-                Colors
+                {t('theme.colors')}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -81,7 +83,7 @@ const ThemeSelectorScreen = () => {
                   styles.toggleText,
                   selectedTab === 'keyboard' && styles.activeToggleText,
                 ]}>
-                Numpad
+                {t('theme.numpad')}
               </Text>
             </TouchableOpacity>
           </View>

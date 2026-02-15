@@ -11,17 +11,21 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-const { width } = Dimensions.get('window');
+import { useTranslation } from 'react-i18next';
 
-const mathGames = [
-  { title: 'Calculator' },
-  { title: 'Guess the sign' },
-  { title: 'Correct answer' },
-  { title: 'Quick calculation' },
-];
+const { width } = Dimensions.get('window');
 
 const MathPuzzleScreen = () => {
   const navigation = useNavigation();
+  const { t } = useTranslation();
+
+  const mathGames = [
+    { title: t('mathPuzzle.calculator') },
+    { title: t('mathPuzzle.guessTheSign') },
+    { title: t('mathPuzzle.correctAnswer') },
+    { title: t('mathPuzzle.quickCalculation') },
+  ];
+
   return (
     <View style={styles.container}>
       {/* Back Button */}
@@ -30,9 +34,9 @@ const MathPuzzleScreen = () => {
       </TouchableOpacity>
 
       {/* Header */}
-      <Text style={styles.headerTitle}>Math Puzzle</Text>
+      <Text style={styles.headerTitle}>{t('mathPuzzle.title')}</Text>
       <Text style={styles.headerSubtitle}>
-        Each Game with unique calculation with different approach.
+        {t('mathPuzzle.subtitle')}
       </Text>
 
       {/* List */}
@@ -55,7 +59,7 @@ const MathPuzzleScreen = () => {
                   <Text style={styles.cardTitle}>{game.title}</Text>
                 </View>
                 <View style={{ borderBottomWidth: 1, borderColor: "#fff", width: 300, marginBottom: 10 }}></View>
-                <Text style={styles.cardScore}>Score: 🏆 0</Text>
+                <Text style={styles.cardScore}>{t('game.score')}: 🏆 0</Text>
               </View>
               <View style={styles.arrowContainer}>
                 <View style={styles.circle}>

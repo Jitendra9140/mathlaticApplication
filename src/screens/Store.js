@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 const { width, height } = Dimensions.get('window');
 
 const scale = size => (width / 375) * size;
@@ -12,6 +13,7 @@ const verticalScale = size => (height / 812) * size;
 const Store = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
+  const { t } = useTranslation();
   return (
     <View style={{ flex: 1, backgroundColor: '#0F172A', paddingTop: insets.top }}>
       <ScrollView contentContainerStyle={{ padding: scale(16) }}>
@@ -35,8 +37,8 @@ const Store = () => {
           end={{ x: 1, y: 0 }}
           style={{ borderRadius: scale(10), padding: scale(16), alignItems: 'center', marginBottom: scale(20) }} >
         <View  style={{flexDirection:"row",}}>
-          <Text style={{ fontWeight: 'bold', color: '#000', fontSize: scale(14),marginEnd: scale(25),marginTop: scale(-10) }}>Remove Banner and pop-up Ads</Text>
-          <Text style={{ fontWeight: '800', color: '#000', fontSize: scale(23),marginStart: scale(20),marginTop: scale(8),fontFamily:"Open Sans",transform: [{ rotate: '-29.25 deg' }], }}>ADS</Text>
+          <Text style={{ fontWeight: 'bold', color: '#000', fontSize: scale(14),marginEnd: scale(25),marginTop: scale(-10) }}>{t('storeItems.removeAds')}</Text>
+          <Text style={{ fontWeight: '800', color: '#000', fontSize: scale(23),marginStart: scale(20),marginTop: scale(8),fontFamily:"Open Sans",transform: [{ rotate: '-29.25 deg' }], }}>{t('storeItems.ads')}</Text>
           </View>
           <View style={{ backgroundColor: '#fff', paddingHorizontal: scale(15), paddingVertical: scale(4), borderRadius: scale(14),marginTop: scale(-20),marginEnd: scale(230) }}>
             <Text style={{ fontWeight: 'bold', color: '#000', fontSize: scale(14) }}>₹750.00</Text>
@@ -50,12 +52,12 @@ const Store = () => {
               <Image source={require('../assets/coins.png')} style={{ width: scale(24), height: scale(24), marginRight: scale(8) }} />
               <Text style={{ fontSize: scale(16), fontWeight: '600' }}>+10</Text>
             </View>
-            <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: scale(14), backgroundColor: '#FB923C', paddingHorizontal: scale(20), paddingVertical: scale(4), borderRadius: scale(20) }}>Free</Text>
+            <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: scale(14), backgroundColor: '#FB923C', paddingHorizontal: scale(20), paddingVertical: scale(4), borderRadius: scale(20) }}>{t('storeItems.free')}</Text>
           </View>
         ))}
 
         {/* Coins Section */}
-        <Text style={{ color: 'white', fontSize: scale(18), fontWeight: 'bold', marginBottom: scale(20),alignSelf:"center" }}>Coins</Text>
+        <Text style={{ color: 'white', fontSize: scale(18), fontWeight: 'bold', marginBottom: scale(20),alignSelf:"center" }}>{t('storeItems.coins')}</Text>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: scale(20) }}>
           {[1000, 4000, 8000].map((amount, index) => (
             <TouchableOpacity
@@ -73,7 +75,7 @@ const Store = () => {
         </View>
 
         {/* Hints Section */}
-        <Text style={{ color: 'white', fontSize: scale(18), fontWeight: 'bold', marginBottom: scale(20),alignSelf:"center" }}>Hints</Text>
+        <Text style={{ color: 'white', fontSize: scale(18), fontWeight: 'bold', marginBottom: scale(20),alignSelf:"center" }}>{t('storeItems.hints')}</Text>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: scale(20) }}>
           {[1000, 4000, 8000].map((amount, index) => (
             <TouchableOpacity

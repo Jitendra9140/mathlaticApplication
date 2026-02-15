@@ -48,7 +48,10 @@ const getMathSymbol = word =>
 
 const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpacity);
 
+import { useTranslation } from 'react-i18next';
+
 const MathInputScreen = () => {
+  const { t } = useTranslation();
   const appState = useRef(AppState.currentState);
   const startTimeRef = useRef(null);
   const insets = useSafeAreaInsets();
@@ -344,7 +347,7 @@ const MathInputScreen = () => {
 
         <View style={[styles.answerBox, { backgroundColor: theme.cardBackground || '#1E293B' }, feedback === 'correct' ? { borderColor: 'green', borderWidth: 2 } : feedback === 'incorrect' ? { borderColor: 'red', borderWidth: 2 } : feedback === 'skipped' ? { borderColor: 'orange', borderWidth: 2 } : {}]}>
           <Text style={[styles.answerText, feedback === 'correct' ? { color: 'green' } : feedback === 'incorrect' ? { color: 'red' } : feedback === 'skipped' ? { color: 'orange' } : {}]}>
-            {input || (feedback === 'correct' ? 'Correct' : feedback === 'incorrect' ? 'Incorrect' : feedback === 'skipped' ? 'Skipped' : '')}
+            {input || (feedback === 'correct' ? t('mathInput.correct') : feedback === 'incorrect' ? t('mathInput.incorrect') : feedback === 'skipped' ? t('mathInput.skipped') : '')}
           </Text>
         </View>
       </View>
@@ -366,16 +369,16 @@ const MathInputScreen = () => {
                 content = <MaterialIcons name="backspace" size={24} color="#fff" />;
               } else if (strItem === 'ref' || strItem === 'reverse') {
                 content = (
-                  <Text style={[styles.keyText, { fontSize: scaleFont(16), fontWeight: '800', fontStyle: 'italic' }]}>REV</Text>
+                  <Text style={[styles.keyText, { fontSize: scaleFont(16), fontWeight: '800', fontStyle: 'italic' }]}>{t('mathInput.rev')}</Text>
                 );
               } else if (strItem === 'pm') {
                 content = <Text style={[styles.keyText, { color: '#fff' }]}>+/-</Text>;
               } else if (strItem === 'clr' || strItem === 'clear') {
-                content = <Text style={[styles.keyText, { color: '#fff' }]}>Clear</Text>;
+                content = <Text style={[styles.keyText, { color: '#fff' }]}>{t('mathInput.clear')}</Text>;
               } else if (strItem === 'skip') {
                 content = (
                   <View style={{ alignItems: 'center', flexDirection: 'row' }}>
-                    <Text style={[styles.keyText, { fontSize: scaleFont(14) }]}>Skip</Text>
+                    <Text style={[styles.keyText, { fontSize: scaleFont(14) }]}>{t('mathInput.skip')}</Text>
                     <MaterialIcons name="skip-next" size={24} color="#fff" />
                   </View>
                 );

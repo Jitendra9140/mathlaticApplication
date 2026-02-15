@@ -14,6 +14,8 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import { useNavigation } from '@react-navigation/native';
 
+import { useTranslation } from 'react-i18next';
+
 const { width, height } = Dimensions.get('window');
 const scale = (size) => (width / 375) * size;
 const scaleFont = (size) => size * PixelRatio.getFontScale();
@@ -30,6 +32,7 @@ const leaderboardData = [
 
 const EndlessLeaderboard = () => {
     const navigation = useNavigation();
+    const { t } = useTranslation();
     const [selectedTab, setSelectedTab] = useState('Brains');
     const [selectedFilter, setSelectedFilter] = useState('Weekly');
 
@@ -42,7 +45,7 @@ const EndlessLeaderboard = () => {
             }}>
                 <Ionicons name="arrow-back" size={scale(25)} color="#808080" />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Leaderboard</Text>
+                <Text style={styles.headerTitle}>{t('leaderboard.leaderboard')}</Text>
             </View>
 
             {/* Toggle Tabs */}
@@ -58,7 +61,7 @@ const EndlessLeaderboard = () => {
                             styles.tabText,
                             selectedTab === 'Brains' && styles.tabTextSelected,
                         ]}>
-                        Brains
+                        {t('tabs.brains')}
                     </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -75,7 +78,7 @@ const EndlessLeaderboard = () => {
                             styles.tabText,
                             selectedTab === 'Endless' && styles.tabTextSelected,
                         ]}>
-                        Endless
+                        {t('tabs.endless')}
                     </Text>
                 </TouchableOpacity>
             </View>

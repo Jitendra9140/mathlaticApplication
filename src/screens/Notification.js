@@ -6,71 +6,67 @@ import axios from 'axios';
 import { navigate } from '../navigation/navigationRef';
 import notifee, { AndroidImportance } from '@notifee/react-native';
 import InAppBanner from './InAppBanner';
+import { API_BASE_URL } from '../utils/Config';
+
+import { useTranslation } from 'react-i18next';
 
 const Notification = () => {
+  const { t } = useTranslation();
   const [inAppData, setInAppData] = useState(null);
 
   const requestUserPermission = async () => {
     try {
-      if (Platform.OS === 'android') {
-        if (Platform.Version >= 33) {
-          const granted = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS
-          );
-          if (granted === PermissionsAndroid.RESULTS.GRANTED) getFcmToken();
-        } else getFcmToken();
-      } else {
+      if (Platform.OS === 'ios') {
         const authStatus = await messaging().requestPermission();
         const enabled =
           authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
           authStatus === messaging.AuthorizationStatus.PROVISIONAL;
-        if (enabled) getFcmToken();
+
+        if (enabled) {
+          console.log('Authorization status:', authStatus);
+          getToken();
+        }
+      } else {
+        // Android permission handled in NotificationPermissionScreen
+        getToken();
       }
-    } catch (e) {
-      console.log('Permission error:', e);
+    } catch (error) {
+      console.log('Permission request error:', error);
     }
   };
 
-  const getFcmToken = async () => {
+  const getToken = async () => {
     try {
-      const token = await messaging().getToken();
-      if (token) {
-        console.log('🔥 Generated FCM Token:', token);
-        await AsyncStorage.setItem('fcmToken', token);
-        sendTokenToServer(token);
+      let fcmToken = await AsyncStorage.getItem('fcmToken');
+      if (!fcmToken) {
+        fcmToken = await messaging().getToken();
+        if (fcmToken) {
+          await AsyncStorage.setItem('fcmToken', fcmToken);
+          sendTokenToServer(fcmToken);
+        }
+      } else {
+        sendTokenToServer(fcmToken);
       }
-    } catch (e) {
-      console.log('❌ FCM token error:', e);
+    } catch (error) {
+      console.log('Get token error:', error);
     }
   };
 
-  const { token } = React.useContext(
-    require('../context/AuthProvider').AuthContext
-  );
-
-  useEffect(() => {
-    if (token) {
-      getFcmToken();
-    }
-  }, [token]);
-
-  const sendTokenToServer = async fcmToken => {
+  const sendTokenToServer = async token => {
     try {
-      const authToken = token || await AsyncStorage.getItem('authToken');
-      if (!authToken) return;
-
-      await axios.patch(
-        'http://43.204.167.118:3000/api/auth/save-fcmToken',
-        { fcmToken },
-        {
-          headers: {
-            Authorization: `Bearer ${authToken}`,
-            'Content-Type': 'application/json',
-          },
-        },
-      );
-    } catch (e) {
-      console.log('Send token error:', e);
+      const storedUser = await AsyncStorage.getItem('user');
+      if (storedUser) {
+        const user = JSON.parse(storedUser);
+        const userId = user.id || user._id;
+        if (userId) {
+          await axios.post(`${API_BASE_URL}/api/auth/update-fcm-token`, {
+            userId,
+            fcmToken: token,
+          });
+        }
+      }
+    } catch (error) {
+      console.log('Error updating FCM token:', error);
     }
   };
 
@@ -81,7 +77,7 @@ const Notification = () => {
 
     // ✅ IN-APP notification (ALL types)
     setInAppData({
-      title: notification.title || 'Notification',
+      title: notification.title || t('notifications.notification'),
       body: notification.body || '',
       type: data?.type,
       data,

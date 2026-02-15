@@ -18,7 +18,10 @@ import AuthHeader from '../components/AuthHeader';
 import { AuthContext } from '../context/AuthProvider';
 import { wp, hp, normalizeFont } from '../utils/Responsive';
 
+import { useTranslation } from 'react-i18next';
+
 export default function EmailVerification() {
+  const { t } = useTranslation();
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -97,7 +100,7 @@ export default function EmailVerification() {
 
     // Resend limit check (client side limit still useful for UX)
     if (resendCount >= 3) {
-      setErrorMessage('Maximum resend limit reached. Please restart sign up.');
+      setErrorMessage(t('errors.resendLimit'));
       return;
     }
 
@@ -123,8 +126,8 @@ export default function EmailVerification() {
         setResendCount(prev => prev + 1);
         Toast.show({
           type: 'success',
-          text1: 'OTP Sent',
-          text2: `OTP sent again. Attempt ${resendCount + 1}/3`,
+          text1: t('auth.otpSent'),
+          text2: `${t('auth.otpSentAgain')}. ${t('auth.attempt')} ${resendCount + 1}/3`,
         });
 
         startResendTimer();
@@ -133,16 +136,16 @@ export default function EmailVerification() {
         setIncorrectAttempts(0);
 
       } else {
-        const msg = data.message || data.error || 'Failed to resend OTP';
+        const msg = data.message || data.error || t('errors.resendFailed');
         setErrorMessage(msg);
         Toast.show({
           type: 'error',
-          text1: 'Resend Failed',
+          text1: t('notifications.actionFailed'),
           text2: msg
         });
       }
     } catch (error) {
-      setErrorMessage('Network error. Please try again.');
+      setErrorMessage(t('errors.networkError'));
     }
   };
 
@@ -155,7 +158,7 @@ export default function EmailVerification() {
     const email = route.params?.userData?.email?.trim();
 
     if (!email) {
-      setErrorMessage('Email not found. Please restart signup.');
+      setErrorMessage(t('errors.emailNotFound'));
       otpVerifiedRef.current = false;
       setLoading(false);
       return;
@@ -179,9 +182,9 @@ export default function EmailVerification() {
       const body = await res.json();
 
       if (!res.ok || body.success === false) {
-        let msg = body.message || 'Invalid OTP';
+        let msg = body.message || t('errors.invalidOtp');
         if (msg.toLowerCase().includes('invalid otp')) {
-          msg = `${msg}. Please enter valid OTP.`;
+          msg = `${msg}. ${t('errors.enterValidOtp')}`;
         }
         setErrorMessage(msg);
         setOtp(['', '', '', '', '', '']);
@@ -213,7 +216,7 @@ export default function EmailVerification() {
       });
 
     } catch (err) {
-      setErrorMessage('Network error. Please try again.');
+      setErrorMessage(t('errors.networkError'));
       otpVerifiedRef.current = false;
     } finally {
       setLoading(false);
@@ -237,7 +240,7 @@ export default function EmailVerification() {
             hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
             <Icon name="caret-back-outline" size={normalizeFont(24)} color="white" />
           </TouchableOpacity>
-          <AuthHeader title="Sign - Up" />
+          <AuthHeader title={t('auth.signUpTitle')} />
         </View>
 
         <View>
@@ -250,7 +253,7 @@ export default function EmailVerification() {
               alignSelf: 'center',
               marginBottom: normalizeFont(40),
             }}>
-            An OTP has been sent to your registered email address
+            {t('auth.otpSentMessage')}
           </Text>
         </View>
       </View>
@@ -286,10 +289,10 @@ export default function EmailVerification() {
             fontWeight: '600'
           }}>
           {resendCount >= 3
-            ? 'Resend Limit Reached'
+            ? t('auth.resendLimitReached')
             : timer > 0
-              ? `Resend in ${timer}s`
-              : `Resend OTP${resendCount > 0 ? ` (Attempt ${resendCount}/3)` : ''}`}
+              ? t('auth.resendIn', { timer })
+              : `${t('auth.resendOtp')}${resendCount > 0 ? ` (${t('auth.attempt')} ${resendCount}/3)` : ''}`}
         </Text>
       </TouchableOpacity>
 

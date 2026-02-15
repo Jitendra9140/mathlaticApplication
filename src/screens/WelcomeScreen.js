@@ -11,12 +11,14 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../context/ThemeContext';
 import LinearGradient from 'react-native-linear-gradient';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 
 const WelcomeScreen = () => {
   const navigation = useNavigation();
   const { theme } = useTheme();
+  const { t } = useTranslation();
 
   // Animation values
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -34,6 +36,7 @@ const WelcomeScreen = () => {
       toValue: 0,
       friction: 4,
       tension: 40,
+      useNativeDriver: true,
       useNativeDriver: true,
     }).start();
 
@@ -69,14 +72,14 @@ const WelcomeScreen = () => {
           },
         ]}>
         <Text style={[styles.welcomeText, { color: theme.text }]}>
-          Welcome to
+          {t('screens.welcomeTo')}
         </Text>
         <Text
           style={[
             styles.appName,
             { color: theme.primary || '#FB923C' },
           ]}>
-          MATHLETICS
+          {t('screens.appName')}
         </Text>
       </Animated.View>
     </LinearGradient>
@@ -113,4 +116,3 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
   },
 });
-

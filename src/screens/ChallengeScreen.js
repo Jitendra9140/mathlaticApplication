@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSocket } from '../context/Socket';
 import CustomHeader from '../components/CustomHeader';
+import { useTranslation } from 'react-i18next';
 
 const { width } = Dimensions.get('window');
 
@@ -27,6 +28,7 @@ export default function ChallengeFriends() {
   const route = useRoute();
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   const { gameConfig } = route.params || {};
 
@@ -106,12 +108,12 @@ export default function ChallengeFriends() {
 
   const handleSendChallenge = async () => {
     if (!selectedUser) {
-      Alert.alert('No Player Selected', 'Please select a player to challenge!');
+      Alert.alert(t('challenge.noPlayerSelected'), t('challenge.pleaseSelectPlayer'));
       return;
     }
 
     if (!socket?.connected) {
-      Alert.alert('Error', 'Socket not connected');
+      Alert.alert(t('common.error'), t('notifications.connectionError'));
       return;
     }
 
@@ -138,8 +140,6 @@ export default function ChallengeFriends() {
     });
   };
 
-
-
   const getStatusColor = status => {
     switch (status) {
       case 'accepted':
@@ -158,15 +158,15 @@ export default function ChallengeFriends() {
   const getStatusText = status => {
     switch (status) {
       case 'accepted':
-        return 'Friend';
+        return t('friends.friend');
       case 'pending':
-        return 'Pending';
+        return t('friends.pending');
       case 'rejected':
-        return 'Rejected';
+        return t('challenge.rejected');
       case 'blocked':
-        return 'Blocked';
+        return t('challenge.blocked');
       default:
-        return 'Add Friend';
+        return t('friends.addFriend');
     }
   };
 
@@ -230,7 +230,7 @@ export default function ChallengeFriends() {
     <Wrapper style={styles.container} {...wrapperProps}>
       {/* Header */}
       <CustomHeader
-        title="Challenge Friends"
+        title={t('challenge.challengeFriends')}
         onBack={() => navigation.goBack()}
         style={{ marginTop: insets.top + 20 }}
       />
@@ -245,7 +245,7 @@ export default function ChallengeFriends() {
         />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search by username or email..."
+          placeholder={t('challenge.searchPlaceholder')}
           placeholderTextColor="#9ca3af"
           value={searchTerm}
           onChangeText={setSearchTerm}
@@ -257,12 +257,12 @@ export default function ChallengeFriends() {
         {loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color="#f8630dff" />
-            <Text style={styles.loadingText}>Loading players...</Text>
+            <Text style={styles.loadingText}>{t('challenge.loadingPlayers')}</Text>
           </View>
         ) : filteredUsers.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>
-              {searchTerm ? 'No players found' : 'No players available'}
+              {searchTerm ? t('challenge.noPlayersFound') : t('challenge.noPlayersAvailable')}
             </Text>
           </View>
         ) : (
@@ -286,7 +286,7 @@ export default function ChallengeFriends() {
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}>
               <Text style={styles.challengeButtonText}>
-                ⚡ Send Challenge to {selectedUser.username} ⚡
+                ⚡ {t('challenge.sendChallengeTo')} {selectedUser.username} ⚡
               </Text>
             </LinearGradient>
           </TouchableOpacity>

@@ -7,6 +7,7 @@ import More from './More';
 import Learn from './Learn';
 import Puzzle from './Puzzle';
 import PlayGame from './PlayGame';
+import { useTranslation } from 'react-i18next';
 
 
 
@@ -39,7 +40,9 @@ const BottomTab = () => {
     return () => backHandler.remove();
   }, []);
 
-  const renderIcon = (source, label, focused) => (
+  const { t } = useTranslation();
+
+  const renderIcon = (source, labelKey, focused) => (
     <View style={styles.iconContainer}>
       <Image
         source={source}
@@ -49,7 +52,7 @@ const BottomTab = () => {
         ]}
         resizeMode="contain"
       />
-      <Text style={[styles.label, { color: focused ? '#fff' : '#999' }]}>{label}</Text>
+      <Text style={[styles.label, { color: focused ? '#fff' : '#999' }]}>{t(labelKey)}</Text>
     </View>
   );
 
@@ -72,7 +75,7 @@ const BottomTab = () => {
           component={Home}
           options={{
             tabBarIcon: ({ focused }) =>
-              renderIcon(require('../assets/Home.png'), 'Home', focused),
+              renderIcon(require('../assets/Home.png'), 'tabs.home', focused),
           }}
         /> */}
         <Tab.Screen
@@ -80,7 +83,7 @@ const BottomTab = () => {
           component={HomeStackScreen}  // 👈 use stack here
           options={{
             tabBarIcon: ({ focused }) =>
-              renderIcon(require('../assets/Home.png'), 'Home', focused),
+              renderIcon(require('../assets/Home.png'), 'tabs.home', focused),
           }}
         />
         <Tab.Screen
@@ -89,7 +92,7 @@ const BottomTab = () => {
           initialParams={{ gametype: 'PLAY' }}
           options={{
             tabBarIcon: ({ focused }) =>
-              renderIcon(require('../assets/PuzzleIcon.png'), 'Play', focused),
+              renderIcon(require('../assets/PuzzleIcon.png'), 'tabs.play', focused),
           }}
         />
         <Tab.Screen
@@ -98,7 +101,7 @@ const BottomTab = () => {
           initialParams={{ gametype: 'PRACTICE' }}
           options={{
             tabBarIcon: ({ focused }) =>
-              renderIcon(require('../assets/Learn.png'), 'Practise', focused),
+              renderIcon(require('../assets/Learn.png'), 'tabs.practise', focused),
           }}
         />
         <Tab.Screen
@@ -106,7 +109,7 @@ const BottomTab = () => {
           component={More}
           options={{
             tabBarIcon: ({ focused }) =>
-              renderIcon(require('../assets/More.png'), 'More', focused),
+              renderIcon(require('../assets/More.png'), 'tabs.more', focused),
           }}
         />
       </Tab.Navigator>

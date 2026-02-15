@@ -18,6 +18,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../context/ThemeContext';
 import { useSound } from '../context/SoundContext';   // 🔥 ADD THIS
 import CustomHeader from '../components/CustomHeader';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 const scaleFont = size => size * PixelRatio.getFontScale();
@@ -25,6 +26,7 @@ const scaleFont = size => size * PixelRatio.getFontScale();
 const SoundScreen = () => {
   const navigation = useNavigation();
   const { theme } = useTheme();
+  const { t } = useTranslation();
 
   // 🔥 GLOBAL SOUND CONTEXT
   const { isSoundOn, toggleSound } = useSound();
@@ -100,9 +102,9 @@ const SoundScreen = () => {
   };
 
   const Content = () => (
-    <View style={{ flex: 1, paddingTop: height * 0.03 }}>
+    <View style={{ flex: 1, paddingTop: insets.top + 30 }}>
       <CustomHeader
-        title="SOUND"
+        title={t('soundSettings.title')}
         onBack={() => navigation.goBack()}
       />
       <View style={styles.container}>
@@ -110,10 +112,21 @@ const SoundScreen = () => {
         <View style={styles.settingsList}>
 
           {/* 🔥 Sound is Global */}
-          <SettingCard label="Sound" stateKey="sound" iconName="volume-high" />
-
-          {/* <SettingCard label="Vibrate" stateKey="vibrate" iconName="vibrate" />
-        <SettingCard label="Music" stateKey="music" iconName="music" /> */}
+          <SettingCard
+            label={t('soundSettings.sound')}
+            stateKey="sound"
+            iconName="volume-high"
+          />
+          <SettingCard
+            label={t('soundSettings.vibrate')}
+            stateKey="vibrate"
+            iconName="vibrate"
+          />
+          <SettingCard
+            label={t('soundSettings.music')}
+            stateKey="music"
+            iconName="music"
+          />
 
         </View>
       </View>

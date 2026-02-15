@@ -2,33 +2,37 @@ import React from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
+  TouchableOpacity,
   Dimensions,
+  PixelRatio,
   StatusBar,
-  SafeAreaView,
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
+import { useNavigation } from '@react-navigation/native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import { useNavigation } from '@react-navigation/native';
+import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../context/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
+// ✅ Responsive utility
 const { width, height } = Dimensions.get('window');
-const scaleFont = size => (width / 375) * size;
+const scaleFont = size => size * PixelRatio.getFontScale();
 
 const NewGameScreen = () => {
   const navigation = useNavigation();
   const { theme } = useTheme();
+  const { t } = useTranslation();
 
   const options = [
     {
-      title: 'Play a Friend',
+      title: t('newGame.playFriend'),
       icon: 'account-multiple-outline',
       onPress: () => navigation.navigate('FriendList'),
     },
     {
-      title: 'Find Opponent',
+      title: t('newGame.findOpponent'),
       icon: 'sword-cross',
       onPress: () => navigation.navigate('FindOpponent'),
     },
@@ -50,7 +54,7 @@ const NewGameScreen = () => {
           <Icon name="chevron-back" size={26} color="#fff" />
         </TouchableOpacity>
         <Text style={[styles.headerText, { color: theme.text || '#fff' }]}>
-          🧠 New Game
+          🧠 {t('newGame.title')}
         </Text>
         <View style={{ width: 30 }} />
       </View>
@@ -59,14 +63,15 @@ const NewGameScreen = () => {
       <View style={styles.timerContainer}>
         <View style={[styles.timerBox, { backgroundColor: '#174F78' }]}>
           <MaterialCommunityIcons name="timer-outline" size={20} color="#AEE6FF" />
-          <Text style={[styles.timerText, { color: theme.text }]}>10 min</Text>
+          <Text style={[styles.timerText, { color: theme.text }]}>10 {t('game.minutes').toLowerCase()}</Text>
           <Icon name="chevron-down" size={20} color="#AEE6FF" />
         </View>
+
 
         <TouchableOpacity
           style={[styles.startButton, { backgroundColor: '#59C36A' }]}
           activeOpacity={0.8}>
-          <Text style={[styles.startText, { color: '#fff' }]}>Start Game</Text>
+          <Text style={[styles.startText, { color: '#fff' }]}>{t('newGame.startGame')}</Text>
         </TouchableOpacity>
       </View>
 

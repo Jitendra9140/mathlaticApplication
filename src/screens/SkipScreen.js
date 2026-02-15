@@ -3,16 +3,20 @@ import { View, Text, Dimensions, TouchableOpacity, StyleSheet, Animated } from '
 import Swiper from 'react-native-swiper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen } from 'react-native-screens';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 const RF = (size) => (size * width) / 375;
 
-const slides = [
-  { id: 1, image: require('../assets/Puzzles2.png'), title: 'Puzzles', description: 'Reference site about Lorem Ipsum, giving information on its origins as well as a random Lipsum generator.', buttonText: 'Skip' },
-  { id: 3, image: require('../assets/TimeLimit2.png'), title: 'Time Limit', description: 'Reference site about Lorem Ipsum, giving information on its origins as well as a random Lipsum generator.', buttonText: `Let's Play` }
+const getSlides = (t) => [
+  { id: 1, image: require('../assets/Puzzles2.png'), title: t('skip.puzzles.title'), description: t('skip.puzzles.description'), buttonText: t('skip.puzzles.button') },
+  { id: 3, image: require('../assets/TimeLimit2.png'), title: t('skip.timeLimit.title'), description: t('skip.timeLimit.description'), buttonText: t('skip.timeLimit.button') }
 ];
+
 const dotColors = ['#FB923C', '#12CFF3', '#F87171'];
 const SkipScreen = ({ navigation }) => {
+  const { t } = useTranslation();
+  const slides = getSlides(t);
   const swiperRef = useRef(null);
   const [index, setIndex] = useState(0);
   const insets = useSafeAreaInsets();

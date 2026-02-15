@@ -26,6 +26,7 @@ import messaging from '@react-native-firebase/messaging';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CustomHeader from '../components/CustomHeader';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 const scaleFont = size => size * PixelRatio.getFontScale();
@@ -34,6 +35,7 @@ const SettingsScreen = () => {
   const navigation = useNavigation();
   const { theme } = useTheme(); // Theme Hook
   const { isSoundOn, toggleSound, setIsSoundOn } = useSound();
+  const { t } = useTranslation();
 
 
   const [settings, setSettings] = useState({
@@ -218,19 +220,19 @@ const SettingsScreen = () => {
     return (
       <View style={{ flex: 1, paddingTop: insets.top + 30 }}>
         <CustomHeader
-          title="SETTINGS"
+          title={t('settings.title')}
           onBack={() => navigation.goBack()}
         />
         <View style={styles.container}>
           {/* Settings List (Separate Cards) */}
           <View style={styles.settingsList}>
             <SettingCard
-              label="Allow Notification"
+              label={t('settings.allowNotification')}
               stateKey="notification"
               iconName="bell-outline"
             />
             <SettingCard
-              label="Sound"
+              label={t('settings.sound')}
               stateKey="sound"
               iconName="volume-high"
             />

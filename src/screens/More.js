@@ -18,41 +18,43 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../context/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CustomHeader from '../components/CustomHeader';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 const scale = size => (width / 375) * size;
 const scaleFont = size => size * PixelRatio.getFontScale();
-
-const menuItems = [
-  {
-    icon: 'notifications-on',
-    label: 'NOTIFICATION',
-    route: 'GameNotifications',
-    lib: 'MaterialIcons',
-  },
-  { icon: 'person-circle-outline', label: 'PROFILE', route: 'ProfileScreen' },
-  { icon: 'person-add-outline', label: 'FRIENDS', route: 'AddUserScreen' },
-  { icon: 'time-outline', label: 'HISTORY', route: 'CommingSoon' },
-  { icon: 'stats-chart-outline', label: 'STATS', route: 'CommingSoon' },
-  { icon: 'trophy-outline', label: 'ACHIEVEMENTS', route: 'CommingSoon' },
-  { icon: 'bar-chart-outline', label: 'LEADERBOARD', route: 'CommingSoon' },
-  { icon: 'settings', label: 'SETTINGS', route: 'SettingsScreen' },
-  { icon: 'color-palette-outline', label: 'THEME', route: 'ThemeSelectorScreen' },
-  { icon: 'volume-medium-outline', label: 'SOUND', route: 'SoundScreen' },
-  /* { icon: 'language', label: 'LANGUAGE', route: 'CommingSoon' }, REMOVED */
-  {
-    icon: 'support-agent',
-    label: 'SUPPORT',
-    route: 'CommingSoon',
-    lib: 'MaterialIcons',
-  },
-];
 
 const More = () => {
   const navigation = useNavigation();
   const { theme } = useTheme();
   const [showLogoutModal, setShowLogoutModal] = React.useState(false);
   const insets = useSafeAreaInsets(); // ✅ Hook
+  const { t } = useTranslation();
+
+  const menuItems = [
+    {
+      icon: 'notifications-on',
+      label: t('menu.notification'),
+      route: 'GameNotifications',
+      lib: 'MaterialIcons',
+    },
+    { icon: 'person-circle-outline', label: t('menu.profile'), route: 'ProfileScreen' },
+    { icon: 'person-add-outline', label: t('menu.friends'), route: 'AddUserScreen' },
+    { icon: 'time-outline', label: t('menu.history'), route: 'CommingSoon' },
+    { icon: 'stats-chart-outline', label: t('menu.stats'), route: 'CommingSoon' },
+    { icon: 'trophy-outline', label: t('menu.achievements'), route: 'CommingSoon' },
+    { icon: 'bar-chart-outline', label: t('menu.leaderboard'), route: 'CommingSoon' },
+    { icon: 'settings', label: t('menu.settings'), route: 'SettingsScreen' },
+    { icon: 'color-palette-outline', label: t('menu.theme'), route: 'ThemeSelectorScreen' },
+    { icon: 'volume-medium-outline', label: t('menu.sound'), route: 'SoundScreen' },
+    { icon: 'language', label: t('menu.language'), route: 'LanguageSettingsScreen' },
+    {
+      icon: 'support-agent',
+      label: t('menu.support'),
+      route: 'CommingSoon',
+      lib: 'MaterialIcons',
+    },
+  ];
 
   const handleLogout = async () => {
     await AsyncStorage.removeItem('authToken');
@@ -66,7 +68,7 @@ const More = () => {
     <View style={{ flex: 1, paddingTop: insets.top + 30 }}>
       {/* Header outside main container for edge-to-edge separator */}
       <CustomHeader
-        title="MORE"
+        title={t('tabs.more')}
         onBack={() => navigation.navigate('Home')}
       />
 
@@ -116,7 +118,7 @@ const More = () => {
               ]}
               style={styles.logoutButton}
             >
-              <Text style={styles.logoutText}>Logout</Text>
+              <Text style={styles.logoutText}>{t('auth.logout')}</Text>
             </LinearGradient>
           </TouchableOpacity>
         </View>
@@ -131,18 +133,18 @@ const More = () => {
                 { backgroundColor: theme.cardBackground || '#1E293B' },
               ]}>
               <Text style={[styles.centerTitle, { color: theme.text || '#fff' }]}>
-                Logout
+                {t('auth.logout')}
               </Text>
 
               <Text style={[styles.centerMessage, { color: theme.text || '#fff' }]}>
-                Are you sure you want to logout?
+                {t('auth.logoutConfirmation')}
               </Text>
 
               <View style={styles.centerButtons}>
                 <TouchableOpacity
                   onPress={() => setShowLogoutModal(false)}
                   style={styles.centerCancelBtn}>
-                  <Text style={styles.centerCancelTxt}>Cancel</Text>
+                  <Text style={styles.centerCancelTxt}>{t('common.cancel')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -151,7 +153,7 @@ const More = () => {
                     handleLogout();
                   }}
                   style={styles.centerLogoutBtn}>
-                  <Text style={styles.centerLogoutTxt}>Logout</Text>
+                  <Text style={styles.centerLogoutTxt}>{t('auth.logout')}</Text>
                 </TouchableOpacity>
               </View>
             </View>

@@ -20,6 +20,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '../context/ThemeContext';
 import CustomHeader from '../components/CustomHeader';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 const scale = width / 375;
@@ -32,6 +33,7 @@ const UserProfile = () => {
     const Navigation = useNavigation();
     const route = useRoute();
     const { theme } = useTheme();
+    const { t } = useTranslation();
 
     // Get userId passed from previous screen
     const { userId } = route.params || {};
@@ -229,7 +231,7 @@ const UserProfile = () => {
             <View style={{ flex: 1, paddingTop: insets.top + 30 }}>
                 {/* Custom Header outside of padded container for edge-to-edge effect */}
                 <CustomHeader
-                    title="USER PROFILE"
+                    title={t('userProfile.title')}
                     onBack={() => Navigation.goBack()}
                 />
 
@@ -263,7 +265,7 @@ const UserProfile = () => {
                                             {userData?.username || 'Unknown'}
                                         </Text>
                                         <Text style={styles.joinDate}>
-                                            Status: {userData?.accountStatus?.state || 'Active'}
+                                            {t('userProfile.status')}: {userData?.accountStatus?.state || t('userProfile.active')}
                                         </Text>
 
                                         {/* FOLLOW / UNFOLLOW BUTTON */}
@@ -287,9 +289,9 @@ const UserProfile = () => {
                                                 <ActivityIndicator size="small" color="#fff" />
                                             ) : (
                                                 <Text style={styles.actionButtonText}>
-                                                    {friendshipStatus === 'accepted' ? 'Unfriend' :
-                                                        friendshipStatus === 'pending' ? 'Cancel Request' :
-                                                            'Add Friend'}
+                                                    {friendshipStatus === 'accepted' ? t('userProfile.unfriend') :
+                                                        friendshipStatus === 'pending' ? t('userProfile.cancelRequest') :
+                                                            t('userProfile.addFriend')}
                                                 </Text>
                                             )}
                                         </TouchableOpacity>

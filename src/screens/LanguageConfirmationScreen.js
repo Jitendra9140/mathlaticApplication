@@ -40,7 +40,7 @@ const LanguageConfirmationScreen = () => {
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.glassBox}>
-            <Text style={styles.titleText}>{t('You have Selected:')}</Text>
+            <Text style={styles.titleText}>{t('language.currentLanguage')}:</Text>
             <Text style={styles.languageText}>{selectedLanguage}</Text>
           </LinearGradient>
 
@@ -54,7 +54,7 @@ const LanguageConfirmationScreen = () => {
                 colors={['rgba(255,255,255,0.2)', 'rgba(255,255,255,0.1)']}
                 style={styles.btnInner}>
                 <Text style={[styles.btnText, { color: primaryColor }]}>
-                  {t('Go Back')}
+                  {t('common.back')}
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -72,7 +72,7 @@ const LanguageConfirmationScreen = () => {
                 end={{ x: 1, y: 1 }}
                 style={styles.btnInner}>
                 <Text style={[styles.btnText, { color: '#fff' }]}>
-                  {t('Okay')}
+                  {t('common.continue')}
                 </Text>
               </LinearGradient>
             </TouchableOpacity>

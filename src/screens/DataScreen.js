@@ -3,21 +3,24 @@ import { View, Text, Dimensions, ScrollView, StyleSheet, TouchableOpacity } from
 import { BarChart, ProgressChart } from 'react-native-chart-kit';
 import Icon from 'react-native-vector-icons/Ionicons';
 
+import { useTranslation } from 'react-i18next';
+
 const screenWidth = Dimensions.get('window').width;
 
 const DataScreen = () => {
+  const { t } = useTranslation();
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity>
           <Icon name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Data</Text>
+        <Text style={styles.headerTitle}>{t('data.title')}</Text>
       </View>
 
       {/* Last Data Chart */}
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Last Data</Text>
+        <Text style={styles.cardTitle}>{t('data.lastData')}</Text>
         <BarChart
           data={{
             labels: ['10k', '20k', '30k', '40k', '50k', '60k', '70k', '80k'],
@@ -44,7 +47,7 @@ const DataScreen = () => {
       {/* Last Income Chart */}
       <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <Text style={styles.cardTitle}>Last Income</Text>
+          <Text style={styles.cardTitle}>{t('data.lastIncome')}</Text>
           <Text style={styles.percent}>+58%</Text>
         </View>
 
@@ -71,13 +74,13 @@ const DataScreen = () => {
           <Text style={styles.tagIndigo}>RCloud</Text>
         </View>
 
-        <Text style={styles.increaseText}>Increase: $456.8</Text>
+        <Text style={styles.increaseText}>{t('data.increase')}: $456.8</Text>
       </View>
 
       {/* Normals Chart */}
       <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <Text style={styles.cardTitle}>Normals Chart</Text>
+          <Text style={styles.cardTitle}>{t('data.normalsChart')}</Text>
           <Text style={styles.percent}>+85%</Text>
         </View>
 

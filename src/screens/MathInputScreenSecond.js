@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 const scale = (size) => (width / 375) * size;
@@ -19,6 +20,7 @@ const scaleFont = (size) => size * PixelRatio.getFontScale();
 
 const MathInputScreenSecond = () => {
   const navigation = useNavigation();
+  const { t } = useTranslation();
   const [input, setInput] = useState('');
   const [isPaused, setIsPaused] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false); // success image state
@@ -92,7 +94,7 @@ const MathInputScreenSecond = () => {
       </View>
 
       {/* Title */}
-      <Text style={styles.title}>CORRECT ANSWER</Text>
+      <Text style={styles.title}>{t('mathInput.correctAnswer')}</Text>
 
       {/* Equation */}
       <View style={styles.equationContainer}>

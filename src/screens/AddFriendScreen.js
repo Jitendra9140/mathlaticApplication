@@ -11,12 +11,14 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../context/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 
 const AddFriendScreen = () => {
   const navigation = useNavigation();
   const { theme } = useTheme();
+  const { t } = useTranslation();
 
   return (
     <LinearGradient
@@ -24,7 +26,7 @@ const AddFriendScreen = () => {
       style={styles.container}>
 
       {/* Title */}
-      <Text style={[styles.title, { color: theme.text }]}>Add Friends</Text>
+      <Text style={[styles.title, { color: theme.text }]}>{t('friends.addFriendsTitle')}</Text>
 
       {/* Illustration */}
       <View style={styles.imageContainer}>
@@ -37,7 +39,7 @@ const AddFriendScreen = () => {
 
       {/* Description */}
       <Text style={[styles.description, { color: theme.textSecondary || '#cbd5e1' }]}>
-        Connect with your friends and challenge them in fun math battles!
+        {t('friends.connectDescription')}
       </Text>
 
       {/* Buttons */}
@@ -45,13 +47,13 @@ const AddFriendScreen = () => {
         <TouchableOpacity
           onPress={() => navigation.replace('WelcomeScreen')}
           style={styles.skipButton}>
-          <Text style={styles.skipText}>Skip</Text>
+          <Text style={styles.skipText}>{t('common.skip')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={() => navigation.replace('WelcomeScreen')}
           style={[styles.continueButton, { backgroundColor: theme.primary || '#FB923C' }]}>
-          <Text style={styles.continueText}>Continue</Text>
+          <Text style={styles.continueText}>{t('common.continue')}</Text>
         </TouchableOpacity>
       </View>
     </LinearGradient>
@@ -121,4 +123,3 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 });
-

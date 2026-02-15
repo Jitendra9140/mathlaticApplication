@@ -62,7 +62,7 @@ const LanguageSelectionScreen = () => {
             source={require('../assets/language1.png')}
             style={styles.languageIcon}
           />
-          <Text style={styles.title}>{t('Select your preferred language')}</Text>
+          <Text style={styles.title}>{t('language.selectLanguage')}</Text>
         </View>
 
         {/* 🌐 Language List */}
@@ -105,7 +105,7 @@ const LanguageSelectionScreen = () => {
             styles.continueButton,
             { backgroundColor: primaryColor, opacity: selectedLang ? 1 : 0.6 },
           ]}>
-          <Text style={styles.continueText}>{t('CONTINUE')}</Text>
+          <Text style={styles.continueText}>{t('common.continue').toUpperCase()}</Text>
         </TouchableOpacity>
 
       </LinearGradient>

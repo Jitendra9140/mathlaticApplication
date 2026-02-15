@@ -2,38 +2,36 @@ import React from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
+  TouchableOpacity,
   Dimensions,
   ImageBackground,
-  SafeAreaView,
-  StatusBar,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../context/ThemeContext';
-import { useNavigation } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 
 const AuthLandingScreen = () => {
   const { theme } = useTheme();
   const navigation = useNavigation();
+  const { t } = useTranslation();
   const primaryColor = theme?.primary || '#FB923C';
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <LinearGradient
-        colors={theme.backgroundGradient || ['#00F5FF', '#00C3FF', '#006BFF']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        colors={theme?.backgroundGradient || ['#0f162b', '#0f162b']}
         style={styles.gradient}>
 
-        {/* Background Logo Image */}
+        {/* Logo/Illustration */}
         <ImageBackground
-          source={require('../assets/logo.png')}
-          resizeMode="contain"
+          source={require('../assets/logo3.png')}
           style={styles.logoBg}
-          imageStyle={{ opacity: 0.5 }} // low transparency
+          resizeMode="contain"
         />
 
         {/* Bottom Buttons */}
@@ -44,7 +42,7 @@ const AuthLandingScreen = () => {
               onPress={() => navigation.navigate('SignUp')}
               style={[styles.btn, { borderColor: primaryColor }]}>
               <Text style={[styles.btnText, { color: primaryColor }]}>
-                Sign - Up
+                {t('auth.signUpTitle')}
               </Text>
             </TouchableOpacity>
 
@@ -53,7 +51,7 @@ const AuthLandingScreen = () => {
               onPress={() => navigation.navigate('Login')}
               style={[styles.btn, { backgroundColor: primaryColor }]}>
               <Text style={[styles.btnText, { color: '#fff' }]}>
-                Sign - In
+                 {t('auth.signInTitle')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -62,7 +60,7 @@ const AuthLandingScreen = () => {
             activeOpacity={0.8}
             onPress={() => navigation.navigate('GuestHome')}>
             <Text style={styles.guestText}>
-              Continue as Guest
+              {t('auth.continueAsGuest')}
             </Text>
           </TouchableOpacity>
         </View>

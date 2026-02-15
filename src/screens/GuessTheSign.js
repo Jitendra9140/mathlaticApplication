@@ -3,10 +3,13 @@ import React from 'react';
 import { View, Text, StyleSheet, Dimensions, TouchableOpacity, ImageBackground } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 
+import { useTranslation } from 'react-i18next';
+
 const { width, height } = Dimensions.get('window');
 
 const GuessTheSign = () => {
     const navigation = useNavigation();
+    const { t } = useTranslation();
   return (
     <ImageBackground
       source={require('../assets/backGroundImage.png')} // use your background image here
@@ -14,19 +17,19 @@ const GuessTheSign = () => {
       resizeMode="cover"
     >
       <View style={styles.container}>
-        <Text style={styles.title}>Guess The Sign</Text>
+        <Text style={styles.title}>{t('guessTheSign.title')}</Text>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Guess the sign that{"\n"}finishes given equation</Text>
+          <Text style={styles.cardTitle}>{t('guessTheSign.cardTitle')}</Text>
           <Text style={styles.equation}>7 ☐ 7 = 0</Text>
         </View>
 
         <Text style={styles.instruction}>
-          You need to find correct sign that finishes the given equation
+          {t('guessTheSign.instruction')}
         </Text>
 
         <Text style={styles.scoring}>
-          1.0 for correct answer{"\n"}-1.0 for incorrect answer
+          {t('guessTheSign.scoring')}
         </Text>
 
         <TouchableOpacity style={styles.button}
@@ -39,7 +42,7 @@ const GuessTheSign = () => {
             // end={{ x: 1, y: 0 }}
             style={styles.gradient}
           >
-            <Text style={styles.buttonText}>GOT IT!!</Text>
+            <Text style={styles.buttonText}>{t('guessTheSign.gotIt')}</Text>
           </LinearGradient>
         </TouchableOpacity>
       </View>

@@ -15,6 +15,7 @@ import { useTheme } from '../context/ThemeContext';
 import CustomHeader from '../components/CustomHeader';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 const { width } = Dimensions.get('window');
 
@@ -22,6 +23,7 @@ export default function SelectOpponent() {
   const navigation = useNavigation();
   const route = useRoute();
   const { theme } = useTheme();
+  const { t } = useTranslation();
 
   const { gameConfig, preSelectedOpponent } = route.params || {};
 
@@ -88,6 +90,7 @@ export default function SelectOpponent() {
         navigateToLobbyForRandom={navigateToLobbyForRandom}
         navigation={navigation}
         gameConfig={gameConfig}
+        t={t}
       />
     </Wrapper>
   );
@@ -103,6 +106,7 @@ function ScreenContent({
   navigateBack,
   navigation,
   gameConfig,
+  t,
 }) {
   const insets = useSafeAreaInsets();
   const route = useRoute(); // ✅ Fix: Access route directly via hook
@@ -120,28 +124,28 @@ function ScreenContent({
       {/* ================= SELECT OPPONENT ================= */}
       {currentScreen === 'select' && (
         <View style={[styles.screenContainer, { paddingTop: insets.top + 30 }]}>
-          <CustomHeader title="Select Opponent" onBack={navigateBack} />
+          <CustomHeader title={t('selectOpponent.title')} onBack={navigateBack} />
 
           <View style={styles.content}>
             <OpponentCard
-              title="Random Opponent"
-              subtitle="Match with any available player"
+              title={t('selectOpponent.random')}
+              subtitle={t('selectOpponent.randomDesc')}
               icon={<Users size={32} color="#f8630dff" />}
               selected={selectedOpponent === 'Random'}
               onPress={() => handleSelection('Random')}
             />
 
             <OpponentCard
-              title="Computer"
-              subtitle="Play against AI"
+              title={t('selectOpponent.computer')}
+              subtitle={t('selectOpponent.computerDesc')}
               icon={<Cpu size={32} color="#4ade80" />}
               selected={selectedOpponent === 'Computer'}
               onPress={() => handleSelection('Computer')}
             />
 
             <OpponentCard
-              title="Friends"
-              subtitle="Search and challenge friends"
+              title={t('selectOpponent.friends')}
+              subtitle={t('selectOpponent.friendsDesc')}
               icon={<Search size={32} color="#ffd700" />}
               selected={selectedOpponent === 'Friends'}
               onPress={() => handleSelection('Friends')}
@@ -153,7 +157,7 @@ function ScreenContent({
       {/* ================= DIFFICULTY (ROW DESIGN) - KEPT FOR REFERENCE IF NEEDED, BUT CURRENTLY UNUSED AS WE RETURN TO PLAYGAME ================= */}
       {currentScreen === 'difficulty' && (
         <View style={[styles.screenContainer, { paddingTop: insets.top + 30 }]}>
-          <CustomHeader title="Choose Level" onBack={navigateBack} />
+          <CustomHeader title={t('selectOpponent.chooseLevel')} onBack={navigateBack} />
           {/* If we wanted to handle difficulty here, we would pass it back to PlayGame too. For now, ignoring as PlayGame has difficulty. */}
         </View>
       )}

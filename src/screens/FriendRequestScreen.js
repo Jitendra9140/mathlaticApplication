@@ -21,6 +21,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import CustomHeader from '../components/CustomHeader';
 
+import { useTranslation } from 'react-i18next';
+
 const { width, height } = Dimensions.get('window');
 const guidelineBaseWidth = 375;
 const guidelineBaseHeight = 812;
@@ -37,6 +39,7 @@ const FriendRequestScreen = () => {
   const fetchCalled = useRef(false);
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   const fetchFriendRequests = async () => {
     try {
@@ -45,8 +48,8 @@ const FriendRequestScreen = () => {
       if (!token) {
         Toast.show({
           type: 'error',
-          text1: 'Authentication Error',
-          text2: 'Please log in again.',
+          text1: t('errors.unauthorized'),
+          text2: t('auth.loginError'),
         });
         return;
       }
@@ -68,16 +71,16 @@ const FriendRequestScreen = () => {
       } else {
         Toast.show({
           type: 'error',
-          text1: 'Failed to load friend requests',
-          text2: response.data.message || 'Something went wrong',
+          text1: t('friends.failedToLoad'),
+          text2: response.data.message || t('errors.somethingWentWrong'),
         });
       }
     } catch (error) {
       console.log('Error fetching friend requests:', error);
       Toast.show({
         type: 'error',
-        text1: 'Network Error',
-        text2: 'Unable to fetch friend requests. Please try again later.',
+        text1: t('errors.networkError'),
+        text2: t('friends.unableToFetch'),
       });
     } finally {
       setLoading(false);
@@ -116,8 +119,8 @@ const FriendRequestScreen = () => {
           type: 'success',
           text1:
             actionType === 'accepted'
-              ? 'Friend request accepted 🎉'
-              : 'Friend request rejected ❌',
+              ? t('friends.requestAccepted')
+              : t('friends.requestRejected'),
         });
         setRequests(prev =>
           prev.filter(req => req.requester._id !== requesterId),
@@ -125,7 +128,7 @@ const FriendRequestScreen = () => {
       } else {
         Toast.show({
           type: 'error',
-          text1: response.data.message || 'Failed to update request',
+          text1: response.data.message || t('friends.failedToUpdate'),
         });
         setRequests(prev =>
           prev.map(req =>
@@ -139,7 +142,7 @@ const FriendRequestScreen = () => {
       const msg = error.response?.data?.message;
       Toast.show({
         type: 'error',
-        text1: msg || 'Something went wrong, please try again.',
+        text1: msg || t('errors.somethingWentWrong'),
       });
       console.log('Error handling request:', error);
       setRequests(prev =>
@@ -189,18 +192,18 @@ const FriendRequestScreen = () => {
           <View style={styles.infoBox}>
             <View style={styles.infoRow}>
               <Text style={[styles.label, { color: theme.subText }]}>
-                User Name:{' '}
+                {t('friends.username')}:{' '}
               </Text>
               <Text style={[styles.label, { color: theme.text }]}>
                 {item.requester?.username}
               </Text>
             </View>
             <View style={styles.infoRow}>
-              <Text style={[styles.label, { color: theme.subText }]}>Name: </Text>
+              <Text style={[styles.label, { color: theme.subText }]}>{t('friends.name')}: </Text>
               <Text style={[styles.label, { color: theme.text }]}> {fullName}</Text>
             </View>
             <View style={styles.infoRow}>
-              <Text style={[styles.label, { color: theme.subText }]}>Rating: </Text>
+              <Text style={[styles.label, { color: theme.subText }]}>{t('multiplayer.rating')}: </Text>
               <Text style={[styles.label, { color: theme.text }]}>1000</Text>
             </View>
           </View>
@@ -241,7 +244,7 @@ const FriendRequestScreen = () => {
       style={{ flex: 1 }}>
       <View style={{ flex: 1, paddingTop: insets.top + 30 }}>
         <CustomHeader
-          title="Pending Requests"
+          title={t('friends.pendingRequests')}
           onBack={() => navigation.goBack()}
         />
 
@@ -252,7 +255,7 @@ const FriendRequestScreen = () => {
               { backgroundColor: theme.cardBackground || '#1E293B' },
             ]}>
             <Text style={[styles.titleText, { color: theme.text }]}>
-              Pending Requests ({requests.length})
+              {t('friends.pendingRequests')} ({requests.length})
             </Text>
           </View>
 
@@ -269,7 +272,7 @@ const FriendRequestScreen = () => {
               renderItem={renderItem}
               ListEmptyComponent={
                 <Text style={[styles.emptyText, { color: theme.subText }]}>
-                  No pending friend requests.
+                  {t('friends.noPendingRequests')}
                 </Text>
               }
               contentContainerStyle={{ paddingBottom: verticalScale(60) }}

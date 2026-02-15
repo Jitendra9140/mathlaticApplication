@@ -463,310 +463,6 @@
 //         }).start();
 //     };
 
-//     return (
-//         <LinearGradient
-//             colors={theme.backgroundGradient || ['#0B1220', '#0B1220']}
-//             style={styles.container}>
-//             <View style={styles.header}>
-//                 <Text style={[styles.headerTitle, { color: theme.text || '#ffffff' }]}>
-//                     Game Lobby
-//                 </Text>
-//                 <TouchableOpacity onPress={() => navigation.goBack()}>
-//                     <X color={theme.text || '#ffffff'} size={24} />
-//                 </TouchableOpacity>
-//             </View>
-
-//             <Animated.View
-//                 style={[styles.content, { transform: [{ scale: scaleAnim }] }]}>
-//                 <View
-//                     style={[
-//                         styles.playerCard,
-//                         {
-//                             backgroundColor:
-//                                 theme.cardBackground || 'rgba(255, 255, 255, 0.1)',
-//                             borderColor: theme.borderColor || 'rgba(255, 255, 255, 0.2)',
-//                         },
-//                     ]}>
-//                     <View style={styles.ratingSection}>
-//                         <Star color="#ffd700" size={20} />
-//                         <Text style={[styles.ratingText, { color: theme.text || '#ffffff' }]}>
-//                             Rating: {player?.pr?.pvp?.[difficulty] || 1000}
-//                         </Text>
-//                     </View>
-//                     <Text
-//                         style={[
-//                             styles.playerName,
-//                             { color: theme.secondaryText || '#90caf9' },
-//                         ]}>
-//                         {player?.username || 'Player'}
-//                     </Text>
-//                 </View>
-
-//                 <View
-//                     style={[
-//                         styles.matchCard,
-//                         {
-//                             backgroundColor:
-//                                 theme.cardBackground || 'rgba(255, 255, 255, 0.05)',
-//                             borderColor: theme.borderColor || 'rgba(255, 255, 255, 0.1)',
-//                         },
-//                     ]}>
-//                     {!isSearching ? (
-//                         <View style={styles.readyState}>
-//                             <View
-//                                 style={[
-//                                     styles.iconContainer,
-//                                     { backgroundColor: theme.iconBg || 'rgba(144, 202, 249, 0.1)' },
-//                                 ]}>
-//                                 <Search color={theme.secondaryText || '#90caf9'} size={48} />
-//                             </View>
-//                             <Text
-//                                 style={[styles.statusTitle, { color: theme.text || '#ffffff' }]}>
-//                                 Ready to Find Match
-//                             </Text>
-//                             <Text
-//                                 style={[
-//                                     styles.statusSubtitle,
-//                                     { color: theme.secondaryText || '#90caf9' },
-//                                 ]}>
-//                                 You'll be matched with players of similar rating
-//                             </Text>
-
-//                             <TouchableOpacity
-//                                 style={[
-//                                     styles.searchButton,
-//                                     { backgroundColor: theme.primary || '#FB923C' },
-//                                 ]}
-//                                 onPress={handleStartSearch}>
-//                                 <Text
-//                                     style={[
-//                                         styles.searchButtonText,
-//                                         { color: theme.buttonText || '#ffffff' },
-//                                     ]}>
-//                                     Find Match
-//                                 </Text>
-//                             </TouchableOpacity>
-//                         </View>
-//                     ) : (
-//                         <View style={styles.searchingState}>
-//                             <Animated.View
-//                                 style={[
-//                                     styles.searchIconContainer,
-//                                     !matchFound && {
-//                                         transform: [{ scale: pulseAnim }],
-//                                     },
-//                                     { backgroundColor: theme.iconBg || 'rgba(144, 202, 249, 0.1)' },
-//                                 ]}>
-//                                 {matchFound && opponentData ? (
-//                                     <Animated.Image
-//                                         source={{
-//                                             uri: DUMMY_AVATARS[0],
-//                                         }}
-//                                         style={[
-//                                             styles.avatarImage,
-//                                             { opacity: 1, borderColor: theme.success || '#4ade80' },
-//                                         ]}
-//                                     />
-//                                 ) : (
-//                                     <Animated.Image
-//                                         key={dummyIdx}
-//                                         source={{ uri: DUMMY_AVATARS[dummyIdx] }}
-//                                         style={styles.avatarImage}
-//                                     />
-//                                 )}
-//                             </Animated.View>
-
-//                             <Text
-//                                 style={[
-//                                     styles.searchingTitle,
-//                                     { color: theme.text || '#ffffff' },
-//                                 ]}>
-//                                 {matchFound ? 'Opponent Found!' : 'Finding opponent...'}
-//                             </Text>
-//                             <Text
-//                                 style={[
-//                                     styles.searchingSubtitle,
-//                                     { color: theme.secondaryText || '#90caf9' },
-//                                 ]}>
-//                                 {matchFound
-//                                     ? `Playing against ${opponentData?.username || 'Opponent'}`
-//                                     : `Looking for players with rating ${(player?.pr?.pvp?.[difficulty] || 1000) - 100
-//                                     } - ${(player?.pr?.pvp?.[difficulty] || 1000) + 100}`}
-//                             </Text>
-
-//                             {matchFound && (
-//                                 <Text
-//                                     style={{
-//                                         color: theme.success || '#4ade80',
-//                                         fontSize: 16,
-//                                         fontWeight: 'bold',
-//                                         marginTop: 10,
-//                                     }}>
-//                                     Ready to Battle...
-//                                 </Text>
-//                             )}
-
-//                             {!matchFound && (
-//                                 <TouchableOpacity
-//                                     style={[
-//                                         styles.cancelButton,
-//                                         {
-//                                             borderColor: theme.warning || '#ff9800',
-//                                             backgroundColor: (theme.warning || '#ff9800') + '33',
-//                                         },
-//                                     ]}
-//                                     onPress={handleCancelSearch}>
-//                                     <Text
-//                                         style={[
-//                                             styles.cancelButtonText,
-//                                             { color: theme.warning || '#ff9800' },
-//                                         ]}>
-//                                         Cancel Search
-//                                     </Text>
-//                                 </TouchableOpacity>
-//                             )}
-//                         </View>
-//                     )}
-//                 </View>
-//             </Animated.View>
-//         </LinearGradient>
-//     );
-// }
-
-// const styles = StyleSheet.create({
-//     container: { flex: 1 },
-//     header: {
-//         flexDirection: 'row',
-//         justifyContent: 'space-between',
-//         alignItems: 'center',
-//         paddingTop: 50,
-//         paddingHorizontal: 20,
-//         paddingBottom: 20,
-//     },
-//     headerTitle: {
-//         fontSize: 24,
-//         fontWeight: 'bold',
-//         color: '#ffffff',
-//     },
-//     content: {
-//         flex: 1,
-//         paddingHorizontal: 20,
-//     },
-//     playerCard: {
-//         backgroundColor: 'rgba(255, 255, 255, 0.1)',
-//         borderRadius: 16,
-//         padding: 20,
-//         marginBottom: 20,
-//         borderWidth: 1,
-//         borderColor: 'rgba(255, 255, 255, 0.2)',
-//     },
-//     ratingSection: {
-//         flexDirection: 'row',
-//         alignItems: 'center',
-//         marginBottom: 8,
-//     },
-//     ratingText: {
-//         color: '#ffffff',
-//         fontSize: 16,
-//         fontWeight: '600',
-//         marginLeft: 8,
-//     },
-//     playerName: {
-//         color: '#90caf9',
-//         fontSize: 14,
-//         opacity: 0.8,
-//     },
-//     matchCard: {
-//         backgroundColor: 'rgba(255, 255, 255, 0.05)',
-//         borderRadius: 20,
-//         padding: 30,
-//         marginBottom: 20,
-//         borderWidth: 1,
-//         borderColor: 'rgba(255, 255, 255, 0.1)',
-//         alignItems: 'center',
-//     },
-//     readyState: { alignItems: 'center' },
-//     iconContainer: {
-//         backgroundColor: 'rgba(144, 202, 249, 0.1)',
-//         borderRadius: 40,
-//         padding: 20,
-//         marginBottom: 20,
-//     },
-//     statusTitle: {
-//         fontSize: 24,
-//         fontWeight: 'bold',
-//         color: '#ffffff',
-//         marginBottom: 8,
-//         textAlign: 'center',
-//     },
-//     statusSubtitle: {
-//         fontSize: 16,
-//         color: '#90caf9',
-//         textAlign: 'center',
-//         marginBottom: 24,
-//         opacity: 0.8,
-//     },
-//     searchButton: {
-//         backgroundColor: '#FB923C',
-//         paddingVertical: 16,
-//         paddingHorizontal: 40,
-//         borderRadius: 25,
-//         shadowColor: '#000',
-//         shadowOffset: { width: 0, height: 4 },
-//         shadowOpacity: 0.3,
-//         shadowRadius: 6,
-//         elevation: 8,
-//     },
-//     searchButtonText: {
-//         color: '#ffffff',
-//         fontSize: 18,
-//         fontWeight: 'bold',
-//     },
-//     searchingState: { alignItems: 'center' },
-//     searchIconContainer: {
-//         backgroundColor: 'rgba(144, 202, 249, 0.1)',
-//         borderRadius: 40,
-//         padding: 20,
-//         marginBottom: 20,
-//     },
-//     searchingTitle: {
-//         fontSize: 24,
-//         fontWeight: 'bold',
-//         color: '#ffffff',
-//         marginBottom: 8,
-//         textAlign: 'center',
-//     },
-//     searchingSubtitle: {
-//         fontSize: 14,
-//         color: '#90caf9',
-//         textAlign: 'center',
-//         marginBottom: 24,
-//         opacity: 0.8,
-//     },
-//     cancelButton: {
-//         backgroundColor: 'rgba(255, 152, 0, 0.2)',
-//         paddingVertical: 12,
-//         paddingHorizontal: 32,
-//         borderRadius: 20,
-//         borderWidth: 1,
-//         borderColor: '#ff9800',
-//     },
-//     cancelButtonText: {
-//         color: '#ff9800',
-//         fontSize: 16,
-//         fontWeight: '600',
-//     },
-//     avatarImage: {
-//         width: 100,
-//         height: 100,
-//         borderRadius: 50,
-//         borderWidth: 3,
-//         borderColor: '#4ade80',
-//         marginBottom: 20,
-//     },
-// });
-
-
 import React, { useState, useEffect, useRef } from 'react';
 import {
     View,
@@ -784,7 +480,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSocket } from '../context/Socket';
 import { useTheme } from '../context/ThemeContext';
 
+import { useTranslation } from 'react-i18next';
+
 export default function Lobby() {
+    const { t } = useTranslation();
     const socket = useSocket();
     const { theme } = useTheme();
     const route = useRoute();
@@ -1194,7 +893,7 @@ export default function Lobby() {
             style={styles.container}>
             <View style={styles.header}>
                 <Text style={[styles.headerTitle, { color: theme.text || '#ffffff' }]}>
-                    Game Lobby
+                    {t('lobby.gameLobby')}
                 </Text>
                 <TouchableOpacity onPress={() => navigation.goBack()}>
                     <X color={theme.text || '#ffffff'} size={24} />
@@ -1215,7 +914,7 @@ export default function Lobby() {
                     <View style={styles.ratingSection}>
                         <Star color="#ffd700" size={20} />
                         <Text style={[styles.ratingText, { color: theme.text || '#ffffff' }]}>
-                            Rating: {player?.pr?.pvp?.[difficulty] || 1000}
+                            {t('lobby.rating', { rating: player?.pr?.pvp?.[difficulty] || 1000 })}
                         </Text>
                     </View>
                     <Text
@@ -1247,14 +946,14 @@ export default function Lobby() {
                             </View>
                             <Text
                                 style={[styles.statusTitle, { color: theme.text || '#ffffff' }]}>
-                                Ready to Find Match
+                                {t('lobby.readyToFindMatch')}
                             </Text>
                             <Text
                                 style={[
                                     styles.statusSubtitle,
                                     { color: theme.secondaryText || '#90caf9' },
                                 ]}>
-                                You'll be matched with players of similar rating
+                                {t('lobby.findMatchDescription')}
                             </Text>
 
                             <TouchableOpacity
@@ -1268,7 +967,7 @@ export default function Lobby() {
                                         styles.searchButtonText,
                                         { color: theme.buttonText || '#ffffff' },
                                     ]}>
-                                    Find Match
+                                    {t('lobby.findMatch')}
                                 </Text>
                             </TouchableOpacity>
                         </View>
@@ -1306,7 +1005,7 @@ export default function Lobby() {
                                     styles.searchingTitle,
                                     { color: theme.text || '#ffffff' },
                                 ]}>
-                                {matchFound ? 'Opponent Found!' : 'Finding opponent...'}
+                                {matchFound ? t('lobby.opponentFound') : t('lobby.findingOpponent')}
                             </Text>
                             <Text
                                 style={[
@@ -1314,9 +1013,8 @@ export default function Lobby() {
                                     { color: theme.secondaryText || '#90caf9' },
                                 ]}>
                                 {matchFound
-                                    ? `Playing against ${opponentData?.username || 'Opponent'}`
-                                    : `Looking for players with rating ${(player?.pr?.pvp?.[difficulty] || 1000) - 100
-                                    } - ${(player?.pr?.pvp?.[difficulty] || 1000) + 100}`}
+                                    ? t('lobby.playingAgainst', { name: opponentData?.username || 'Opponent' })
+                                    : t('lobby.lookingForPlayers', { min: (player?.pr?.pvp?.[difficulty] || 1000) - 100, max: (player?.pr?.pvp?.[difficulty] || 1000) + 100 })}
                             </Text>
 
                             {matchFound && (
@@ -1327,7 +1025,7 @@ export default function Lobby() {
                                         fontWeight: 'bold',
                                         marginTop: 10,
                                     }}>
-                                    Ready to Battle...
+                                    {t('lobby.readyToBattle')}
                                 </Text>
                             )}
 
@@ -1346,7 +1044,7 @@ export default function Lobby() {
                                             styles.cancelButtonText,
                                             { color: theme.warning || '#ff9800' },
                                         ]}>
-                                        Cancel Search
+                                        {t('lobby.cancelSearch')}
                                     </Text>
                                 </TouchableOpacity>
                             )}

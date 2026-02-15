@@ -11,11 +11,13 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 // import Icon from 'react-native-vector-icons/Ionicons'; // Optional icon usage
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useTranslation } from 'react-i18next';
 
 const { width } = Dimensions.get('window');
 
 const LastScreen = () => {
   const navigation = useNavigation();
+  const { t } = useTranslation();
   return (
     <ImageBackground
       source={require('../assets/backGroundImage.png')} // Update with your actual image path
@@ -23,9 +25,9 @@ const LastScreen = () => {
       resizeMode="cover"
     >
       <View style={styles.container}>
-        <Text style={styles.title}>Math Matrix</Text>
+        <Text style={styles.title}>{t('lastScreen.appTitle')}</Text>
         <Text style={styles.subtitle}>
-          Train Your Mindset. Improve your brain skills
+          {t('lastScreen.subtitle')}
         </Text>
 
         {/* Buttons */}
@@ -39,7 +41,7 @@ const LastScreen = () => {
             style={styles.button}
           >
           <Icon name="calculator-variant" size={25} color="#fff" />
-            <Text style={styles.buttonText}>Math Puzzle</Text>
+            <Text style={styles.buttonText}>{t('lastScreen.mathPuzzle')}</Text>
           </LinearGradient>
         </TouchableOpacity>
 
@@ -49,7 +51,7 @@ const LastScreen = () => {
             
             style={styles.button}
           ><Icon name="clock-time-eleven-outline" size={25} color="#fff" />
-            <Text style={styles.buttonText}>Memory Puzzle</Text>
+            <Text style={styles.buttonText}>{t('lastScreen.memoryPuzzle')}</Text>
           </LinearGradient>
         </TouchableOpacity>
 
@@ -60,7 +62,7 @@ const LastScreen = () => {
             style={styles.button}
           >
           <Icon name="brain" size={25} color="#fff" />
-            <Text style={styles.buttonText}>Train Your Brain</Text>
+            <Text style={styles.buttonText}>{t('lastScreen.trainYourBrain')}</Text>
           </LinearGradient>
         </TouchableOpacity>
       </View>

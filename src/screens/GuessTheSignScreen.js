@@ -12,6 +12,7 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient'; 
 import FastImage from 'react-native-fast-image';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 const scale = (size) => (width / 375) * size;
@@ -26,6 +27,7 @@ const GuessTheSignScreen = () => {
   const [isPaused, setIsPaused] = useState(false);
   const timer = '1:28';
   const navigation = useNavigation();
+  const { t } = useTranslation();
 
   const correctOperator = '-';
 
@@ -75,7 +77,7 @@ const GuessTheSignScreen = () => {
       </View>
 
       {/* Question */}
-      <Text style={styles.title}>GUESS THE SIGN</Text>
+      <Text style={styles.title}>{t('guessTheSign.screenTitle')}</Text>
 
       <View style={styles.equationContainer}>
         <Text style={styles.equationText}>{equation.left}</Text>

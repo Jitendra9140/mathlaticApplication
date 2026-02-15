@@ -9,10 +9,12 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import CustomHeader from '../components/CustomHeader';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 
 const TermsAndConditions = ({ navigation }) => {
+  const { t } = useTranslation();
   const termsText = `
   Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum
   Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum
@@ -39,7 +41,7 @@ const TermsAndConditions = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <CustomHeader
-        title="T&C"
+        title={t('termsConditions.title')}
         onBack={() => navigation.goBack()}
       />
 

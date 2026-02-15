@@ -1,76 +1,66 @@
-
-import { useNavigation, useIsFocused } from '@react-navigation/native';
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  Image,
   TouchableOpacity,
   Dimensions,
-  PixelRatio,
+  Image,
   ScrollView,
   ActivityIndicator,
-  Platform,
-  Alert,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
-import Icon from 'react-native-vector-icons/Ionicons';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
-import Geolocation from 'react-native-geolocation-service';
-import { request, PERMISSIONS, RESULTS } from 'react-native-permissions';
-import { CountryList } from '../utils/CountryList';
 import CustomHeader from '../components/CustomHeader';
+import { normalizeFont as normalize } from '../utils/Responsive'; // Corrected import name
 
 const { width, height } = Dimensions.get('window');
-const scale = width / 375;
-const normalize = size =>
-  Math.round(PixelRatio.roundToNearestPixel(size * scale));
 
 const ProfileScreen = () => {
   const Navigation = useNavigation();
   const isFocused = useIsFocused();
   const { theme } = useTheme();
+  const { t } = useTranslation();
 
+  /* ================= STATE ================= */
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
 
   /* ================= FETCH USER ================= */
   useEffect(() => {
-    const fetchUserData = async () => {
+    const fetchProfile = async () => {
       try {
         const token = await AsyncStorage.getItem('authToken');
         if (!token) {
-          setLoading(false);
+          Navigation.navigate('Login');
           return;
         }
 
-        const response = await fetch(
-          'http://43.204.167.118:3000/api/auth/getUser',
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        );
+        const res = await fetch('http://43.204.167.118:3000/api/auth/getUser', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const result = await res.json();
 
-        const result = await response.json();
         if (result.success) {
           setUserData(result.user);
+        } else {
+          console.log('Failed to fetch profile:', result.message);
         }
-      } catch (e) {
-        console.log(e);
+      } catch (error) {
+        console.log('Profile Fetch Error:', error);
       } finally {
         setLoading(false);
       }
     };
 
     if (isFocused) {
-      fetchUserData();
+      fetchProfile();
     }
   }, [isFocused]);
-
 
   /* ================= HELPERS ================= */
   const formatDate = d => {
@@ -82,12 +72,28 @@ const ProfileScreen = () => {
     )}-${date.getFullYear().toString().slice(-2)}`;
   };
 
-  const getFlagFromCountryName = name => {
+  const mapCountryNameToCode = name => {
     if (!name) return '';
-    // Normalize comparison (case-insensitive) just in case
-    const country = CountryList.find(c => c.name.toLowerCase() === name.toLowerCase() || c.code.toLowerCase() === name.toLowerCase());
-    return country ? country.flag : '🏳️'; // Return flag or a default if not found
+    const map = {
+      india: 'IN',
+      'united states': 'US',
+      'united kingdom': 'UK',
+      canada: 'CA',
+      australia: 'AU',
+      germany: 'DE',
+      france: 'FR',
+    };
+    return map[name.toLowerCase()] || '';
   };
+
+  const getFlagEmoji = code =>
+    code
+      ? code
+          .toUpperCase()
+          .replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt()))
+      : '';
+
+  const getFlagFromCountryName = name => getFlagEmoji(mapCountryNameToCode(name));
 
   // ✅ Main screen content separated for cleaner theme wrapping
   const Content = () => {
@@ -96,7 +102,7 @@ const ProfileScreen = () => {
       <View style={{ flex: 1, paddingTop: insets.top + 30 }}>
         {/* Header - Outside Padding */}
         <CustomHeader
-          title="PROFILE"
+          title={t('profile.profile')}
           onBack={() => Navigation.goBack()}
           rightIcon={
             <TouchableOpacity
@@ -122,7 +128,8 @@ const ProfileScreen = () => {
             <View style={styles.profileSection}>
               {/* Profile Section */}
               <View style={styles.profileTop}>
-                <View style={styles.imageContainer}>
+                {/* ... (image container) */}
+                 <View style={styles.imageContainer}>
                   <Image
                     source={
                       userData?.profileImage
@@ -135,10 +142,10 @@ const ProfileScreen = () => {
                 </View>
                 <View style={styles.profileText}>
                   <Text style={styles.userName}>
-                    {userData?.username || 'Unknown'}
+                    {userData?.username || t('common.unknown')}
                   </Text>
                   <Text style={styles.joinDate}>
-                    Joined: {formatDate(userData?.createdAt)}
+                    {t('profile.joined')} {formatDate(userData?.createdAt)}
                   </Text>
                 </View>
               </View>
@@ -146,27 +153,27 @@ const ProfileScreen = () => {
               {/* Info */}
               <View style={styles.userInfo}>
                 <Text style={styles.email}>
-                  Email:{' '}
-                  <Text style={styles.emailText}>{userData?.email || 'N/A'}</Text>
+                  {t('profile.email')}:{' '}
+                  <Text style={styles.emailText}>{userData?.email || t('common.na')}</Text>
                 </Text>
                 <Text style={styles.detail}>
-                  First Name: {userData?.firstName || 'N/A'}
+                  {t('profile.firstName')}: {userData?.firstName || t('common.na')}
                 </Text>
                 <Text style={styles.detail}>
-                  Last Name: {userData?.lastName || 'N/A'}
+                   {t('profile.lastName')}: {userData?.lastName || t('common.na')}
                 </Text>
                 <Text style={styles.detail}>
                   <Text style={styles.detail}>
-                    Year of Birth : {userData?.dateOfBirth ? new Date(userData.dateOfBirth).getFullYear() : 'N/A'}
+                    {t('date.yearOfBirth')} : {userData?.dateOfBirth ? new Date(userData.dateOfBirth).getFullYear() : t('common.na')}
                   </Text>
 
                 </Text>
                 <Text style={styles.detail}>
-                  Gender: {userData?.gender ? (userData.gender === 'other' ? 'Others' : userData.gender.charAt(0).toUpperCase() + userData.gender.slice(1)) : 'N/A'}
+                  {t('profile.gender')}: {userData?.gender ? (userData.gender === 'other' ? t('gender.others') : userData.gender.charAt(0).toUpperCase() + userData.gender.slice(1)) : t('common.na')}
                 </Text>
                 {/* 🔥 LOCATION DISPLAY (ADDED) */}
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Text style={styles.detail}>Country:</Text>
+                  <Text style={styles.detail}>{t('profile.country')}:</Text>
 
                   {userData?.country ? (
                     <View style={{ marginStart: 12, marginTop: -6 }}>
@@ -176,7 +183,7 @@ const ProfileScreen = () => {
                     </View>
                   ) : (
                     <Text style={{ color: '#777', marginStart: 10 }}>
-                      Not Set
+                      {t('common.notSet')}
                     </Text>
                   )}
                 </View>
@@ -202,7 +209,7 @@ const ProfileScreen = () => {
 
               {/* Rank Bar */}
               <View style={styles.rankContainer}>
-                <Text style={styles.rankText}>Current Rank: 10,456</Text>
+                <Text style={styles.rankText}>{t('profile.currentRank')}: 10,456</Text>
                 <View style={styles.rankBar}>
                   <View style={[styles.rankBarFillGreen, { width: '50%' }]} />
                   <View style={[styles.rankBarFillRed, { width: '45%' }]} />
@@ -211,7 +218,7 @@ const ProfileScreen = () => {
 
               {/* Achievements */}
               <View style={styles.achievementsContainer}>
-                <Text style={styles.achievementTitle}>Achievements</Text>
+                <Text style={styles.achievementTitle}>{t('profile.achievements')}</Text>
                 <View style={styles.achievementRow}>
                   {['Ach. 1', 'Ach. 2', 'Ach. 3', 'Ach. 4'].map((item, index) => (
                     <View key={index} style={styles.achievementBox}>

@@ -27,6 +27,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CountryList } from '../utils/CountryList';
 import CustomHeader from '../components/CustomHeader';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 const scale = width / 375;
@@ -39,10 +40,9 @@ const UpdateProfile = () => {
   const route = useRoute();
   const { theme } = useTheme();
   const insets = useSafeAreaInsets(); // ✅ Hook
+  const { t } = useTranslation();
 
   const onUpdate = route.params?.onUpdate;
-
-  // ... (skipping unchanged lines)
 
   /* ================= STATE ================= */
   const [loading, setLoading] = useState(false);
@@ -202,7 +202,7 @@ const UpdateProfile = () => {
         {/* Removed SafeAreaView wrapper to control padding manually with insets */}
         <View style={{ flex: 1, paddingTop: insets.top + 30 }}>
           <CustomHeader
-            title="PROFILE"
+            title={t('updateProfile.title')}
             onBack={() => navigation.goBack()}
           />
           <ScrollView showsVerticalScrollIndicator={false}>
@@ -231,7 +231,7 @@ const UpdateProfile = () => {
                   </TouchableOpacity>
 
                   {/* Text on the right */}
-                  <Text style={styles.uploadText}>Upload / Camera / Icons</Text>
+                  <Text style={styles.uploadText}>{t('updateProfile.uploadText')}</Text>
                 </View>
 
 
@@ -289,7 +289,7 @@ const UpdateProfile = () => {
                             styles.input1,
                             { color: gender ? 'white' : '#94A3B8' },
                           ]}>
-                          {gender ? (gender === 'other' ? 'Others' : gender.charAt(0).toUpperCase() + gender.slice(1)) : 'Select Gender'}
+                          {gender ? (gender === 'other' ? t('updateProfile.others') : gender.charAt(0).toUpperCase() + gender.slice(1)) : t('updateProfile.selectGender')}
                         </Text>
                       </View>
                       <MaterialIcons
@@ -312,7 +312,7 @@ const UpdateProfile = () => {
                               setGender(option.value);
                               setShowGenderOptions(false);
                             }}>
-                            <Text style={styles.dropdownOptionText}>{option.label}</Text>
+                            <Text style={styles.dropdownOptionText}>{t(`updateProfile.${option.value}`)}</Text>
                           </TouchableOpacity>
                         ))}
                       </View>
@@ -338,7 +338,7 @@ const UpdateProfile = () => {
                           ]}>
                           {country && CountryList.find(c => c.name === country)
                             ? `${CountryList.find(c => c.name === country).flag}`
-                            : country || 'Select Country'}
+                            : country || t('updateProfile.selectCountry')}
                         </Text>
                       </View>
                       <MaterialIcons
@@ -365,19 +365,17 @@ const UpdateProfile = () => {
                 <View style={styles.buttonRow}>
                   {/* Discard Button */}
                   <TouchableOpacity
-                    style={styles.discardButton}
-                    onPress={() => navigation.goBack()}
-                  >
-                    <Text style={styles.discardText}>Discard</Text>
-                  </TouchableOpacity>
-
-                  {/* Save Button */}
-                  <LinearGradient
-                    colors={[theme.primary, theme.primary]} // Keep original logic
-                    style={styles.saveButtonGradient}
-                  >
-                    <TouchableOpacity onPress={saveProfile} style={{ width: '100%', alignItems: 'center' }}>
-                      <Text style={styles.saveText}>Save</Text>
+                      style={styles.discardButton}
+                      onPress={() => navigation.goBack()}>
+                      <Text style={styles.discardText}>{t('updateProfile.discard')}</Text>
+                    </TouchableOpacity>
+                    <LinearGradient
+                      colors={['#FB923C', '#F97316']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 0 }}
+                      style={styles.saveGradient}>
+                      <TouchableOpacity onPress={saveProfile}>
+                        <Text style={styles.saveText}>{t('updateProfile.save')}</Text>
                     </TouchableOpacity>
                   </LinearGradient>
                 </View>
@@ -397,7 +395,7 @@ const UpdateProfile = () => {
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { height: '80%' }]}>
             <View style={styles.titleContainer}>
-              <Text style={styles.modalTitle}>Select Country</Text>
+              <Text style={styles.modalTitle}>{t('updateProfile.selectCountry')}</Text>
             </View>
             <ScrollView showsVerticalScrollIndicator={false}>
               {CountryList.map((item, index) => (
@@ -425,7 +423,7 @@ const UpdateProfile = () => {
             <TouchableOpacity
               style={styles.closeButton}
               onPress={() => setShowCountryPicker(false)}>
-              <Text style={styles.closeText}>Close</Text>
+              <Text style={styles.closeText}>{t('updateProfile.close')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -444,7 +442,7 @@ const UpdateProfile = () => {
               style={styles.modalContentGradient}
             >
               <View style={styles.titleContainer}>
-                <Text style={styles.modalTitle}>Select Year</Text>
+                <Text style={styles.modalTitle}>{t('updateProfile.selectYear')}</Text>
                 <TouchableOpacity
                   style={styles.headerCloseIcon}
                   onPress={() => setShowYearPicker(false)}

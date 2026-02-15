@@ -21,9 +21,12 @@ import { useTheme } from '../context/ThemeContext'; // ✅ use theme
 const { width, height } = Dimensions.get('window');
 const scaleFont = (size) => size * PixelRatio.getFontScale();
 
+import { useTranslation } from 'react-i18next';
+
 const NotificationPermissionScreen = () => {
   const navigation = useNavigation();
   const { theme } = useTheme(); // ✅ get theme
+  const { t } = useTranslation();
   const [alertVisible, setAlertVisible] = useState(false);
   const [alertMessage, setAlertMessage] = useState('');
 
@@ -48,9 +51,9 @@ const NotificationPermissionScreen = () => {
         console.log("iOS PERMISSION STATUS →", enabled ? "GRANTED" : "DENIED");
 
         if (enabled) {
-          showStyledAlert('✅ Permission Granted! You will receive notifications.');
+          showStyledAlert(t('notifications.permissionGranted'));
         } else {
-          showStyledAlert('❌ Permission Denied! Notifications are disabled.');
+          showStyledAlert(t('notifications.permissionDenied'));
         }
       } else {
         // ANDROID
@@ -58,10 +61,10 @@ const NotificationPermissionScreen = () => {
           const granted = await PermissionsAndroid.request(
             PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
             {
-              title: 'Notification Permission',
-              message: 'This app would like to send you notifications.',
-              buttonPositive: 'Allow',
-              buttonNegative: "Don’t Allow",
+              title: t('notifications.permissionTitle'),
+              message: t('notifications.permissionMessage'),
+              buttonPositive: t('notifications.allow'),
+              buttonNegative: t('notifications.dontAllow'),
             },
           );
 
@@ -69,10 +72,10 @@ const NotificationPermissionScreen = () => {
 
           if (granted === PermissionsAndroid.RESULTS.GRANTED) {
             console.log("ANDROID → PERMISSION ALLOWED");
-            showStyledAlert('✅ Permission Granted! You will receive notifications.');
+            showStyledAlert(t('notifications.permissionGranted'));
           } else {
             console.log("ANDROID → PERMISSION DENIED");
-            showStyledAlert('❌ Permission Denied! Notifications are disabled.');
+            showStyledAlert(t('notifications.permissionDenied'));
           }
         } else {
           console.log("ANDROID VERSION < 33 → Permission not required");
@@ -81,16 +84,16 @@ const NotificationPermissionScreen = () => {
       }
     } catch (error) {
       console.log('Permission request error:', error);
-      showStyledAlert('⚠️ Error requesting permission.');
+      showStyledAlert(t('notifications.permissionError'));
     }
   };
 
   const Content = () => (
     <View style={styles.innerContainer}>
       <View style={styles.textContainer}>
-        <Text style={styles.title}>Welcome</Text>
+        <Text style={styles.title}>{t('notifications.permissionWelcome')}</Text>
         <Text style={styles.subtitle}>
-          Stay updated! Allow notifications to get the latest alerts.
+            {t('notifications.permissionSubtitle')}
         </Text>
       </View>
 

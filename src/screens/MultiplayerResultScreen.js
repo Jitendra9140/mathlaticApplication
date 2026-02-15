@@ -25,11 +25,14 @@ const { width, height } = Dimensions.get('window');
 const scale = size => (width / 375) * size;
 const scaleFont = size => size * PixelRatio.getFontScale();
 
+import { useTranslation } from 'react-i18next';
+
 const MultiplayerResultScreen = ({ route }) => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const { theme } = useTheme();
   const socket = useSocket();
+  const { t } = useTranslation();
 
   // State
   const [gameResult, setGameResult] = useState(null); // 'win', 'lose', or 'draw'
@@ -94,12 +97,12 @@ const MultiplayerResultScreen = ({ route }) => {
     const handleRematchRequest = data => {
       console.log('🔄 Rematch request received:', data);
       Alert.alert(
-        'Rematch Request',
-        `${data.opponentName || 'Your opponent'} wants a rematch!`,
+        t('game.rematchRequestTitle'),
+        `${data.opponentName || t('game.opponent')} ${t('game.wantsRematch')}`,
         [
-          { text: 'Decline', style: 'cancel' },
+          { text: t('common.decline'), style: 'cancel' },
           {
-            text: 'Accept',
+            text: t('common.accept'),
             onPress: () => handleAcceptRematch(data),
           },
         ],
@@ -111,8 +114,8 @@ const MultiplayerResultScreen = ({ route }) => {
       console.log('✅ Rematch accepted by opponent');
       setRematchAccepted(true);
       Alert.alert(
-        'Rematch Accepted!',
-        'Starting new match with same opponent...',
+        t('game.rematchAcceptedTitle'),
+        t('game.startingRematch'),
         [
           {
             text: 'OK',
@@ -136,8 +139,8 @@ const MultiplayerResultScreen = ({ route }) => {
     const handleRematchDeclined = data => {
       console.log('❌ Rematch declined by opponent');
       Alert.alert(
-        'Rematch Declined',
-        'Your opponent declined the rematch request.',
+        t('game.rematchDeclinedTitle'),
+        t('game.rematchDeclinedMessage'),
       );
       setRematchRequested(false);
     };
@@ -241,26 +244,26 @@ const MultiplayerResultScreen = ({ route }) => {
   const getResultTitle = () => {
     switch (gameResult) {
       case 'win':
-        return 'You Win! 🏆';
+        return t('game.youWin');
       case 'lose':
-        return 'Better Luck\nNext Time! 😔';
+        return t('game.betterLuckNextTime');
       case 'draw':
-        return "It's a Draw! 🤝";
+        return t('game.itsADraw');
       default:
-        return 'Match Complete';
+        return t('game.matchComplete');
     }
   };
 
   const getResultMessage = () => {
     switch (gameResult) {
       case 'win':
-        return 'You Win!';
+        return t('game.youWon');
       case 'lose':
-        return 'You Lose!';
+        return t('game.youLost');
       case 'draw':
-        return 'Match Drawn!';
+        return t('game.matchDrawn');
       default:
-        return 'Match completed';
+        return t('game.matchCompleted');
     }
   };
 
@@ -312,15 +315,15 @@ const MultiplayerResultScreen = ({ route }) => {
           >
             <Text style={styles.resultBadgeText}>
               {gameResult === 'win'
-                ? 'VICTORY'
+                ? t('game.victory')
                 : gameResult === 'lose'
-                  ? 'DEFEAT'
-                  : 'DRAW'}
+                  ? t('game.defeat')
+                  : t('game.draw')}
             </Text>
           </View>
 
           <Text style={[styles.resultTitle, { color: getResultColor(), fontSize: 32 }]}>
-            {gameResult === 'win' ? 'You Won!' : gameResult === 'lose' ? 'You Lost!' : 'Draw!'}
+            {gameResult === 'win' ? t('game.youWon') : gameResult === 'lose' ? t('game.youLost') : t('game.drawExclamation')}
           </Text>
           <Text style={{ fontSize: 60, marginTop: 20 }}>{getResultEmoji()}</Text>
 
@@ -329,7 +332,7 @@ const MultiplayerResultScreen = ({ route }) => {
             <View style={styles.playerSide}>
               <View style={styles.playerHeader}>
                 <Text style={styles.starIcon}>⭐</Text>
-                <Text style={styles.labelTitle}>YOU</Text>
+                <Text style={styles.labelTitle}>{t('game.you').toUpperCase()}</Text>
               </View>
               <Text
                 style={[
@@ -358,7 +361,7 @@ const MultiplayerResultScreen = ({ route }) => {
             {/* Opponent */}
             <View style={styles.opponentSide}>
               <View style={styles.playerHeader}>
-                <Text style={styles.labelTitle}>OPPONENT</Text>
+                <Text style={styles.labelTitle}>{t('game.opponent').toUpperCase()}</Text>
               </View>
               <Text
                 style={[
@@ -379,7 +382,7 @@ const MultiplayerResultScreen = ({ route }) => {
             style={[styles.actionButton, styles.rematchButton]}
             onPress={handleRequestRematch}
           >
-            <Text style={styles.actionButtonText}>Rematch</Text>
+            <Text style={styles.actionButtonText}>{t('game.rematch')}</Text>
           </TouchableOpacity>
 
           {/* New Game Button */}
@@ -387,7 +390,7 @@ const MultiplayerResultScreen = ({ route }) => {
             style={[styles.actionButton, styles.newGameButton]}
             onPress={() => navigation.navigate('ChallengeScreen')}
           >
-            <Text style={styles.actionButtonText}>New Game</Text>
+            <Text style={styles.actionButtonText}>{t('game.newGame')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -404,7 +407,7 @@ const MultiplayerResultScreen = ({ route }) => {
           {/* ✅ Draw Badge (only shown when draw) */}
           {gameResult === 'draw' && (
             <View style={styles.drawBadge}>
-              <Text style={styles.drawBadgeText}>🤝 DRAW MATCH</Text>
+              <Text style={styles.drawBadgeText}>{t('multiplayer.drawMatch')}</Text>
             </View>
           )}
 
@@ -413,7 +416,7 @@ const MultiplayerResultScreen = ({ route }) => {
               styles.scoreBox,
               { backgroundColor: theme.cardBackground || '#1f2937' },
             ]}>
-            <Text style={styles.label}>Your Score</Text>
+            <Text style={styles.label}>{t('game.yourScore')}</Text>
             <Text style={styles.value}>{totalScore}</Text>
           </View>
 
@@ -422,7 +425,7 @@ const MultiplayerResultScreen = ({ route }) => {
               styles.scoreBox,
               { backgroundColor: theme.cardBackground || '#1f2937' },
             ]}>
-            <Text style={styles.label}>Opponent Score</Text>
+            <Text style={styles.label}>{t('game.opponentScore')}</Text>
             <Text style={styles.value}>{opponentScore}</Text>
           </View>
 
@@ -436,10 +439,10 @@ const MultiplayerResultScreen = ({ route }) => {
                 borderColor: getResultColor(),
               },
             ]}>
-            <Text style={styles.label}>Score Difference</Text>
+            <Text style={styles.label}>{t('game.scoreDifference')}</Text>
             <Text style={[styles.value, { color: getResultColor() }]}>
               {gameResult === 'draw'
-                ? 'Equal'
+                ? t('game.equal')
                 : `${Math.abs(totalScore - opponentScore)}`}
             </Text>
           </View>
@@ -449,7 +452,7 @@ const MultiplayerResultScreen = ({ route }) => {
               styles.scoreBox,
               { backgroundColor: theme.cardBackground || '#1f2937' },
             ]}>
-            <Text style={styles.label}>Correct Answers</Text>
+            <Text style={styles.label}>{t('game.correctAnswers')}</Text>
             <Text style={styles.value}>{correctCount || 0}</Text>
           </View>
 
@@ -458,7 +461,7 @@ const MultiplayerResultScreen = ({ route }) => {
               styles.scoreBox,
               { backgroundColor: theme.cardBackground || '#1f2937' },
             ]}>
-            <Text style={styles.label}>Incorrect Answers</Text>
+            <Text style={styles.label}>{t('game.incorrectAnswers')}</Text>
             <Text style={styles.value}>{inCorrectCount || 0}</Text>
           </View>
 
@@ -467,7 +470,7 @@ const MultiplayerResultScreen = ({ route }) => {
               styles.scoreBox,
               { backgroundColor: theme.cardBackground || '#1f2937' },
             ]}>
-            <Text style={styles.label}>Skipped</Text>
+            <Text style={styles.label}>{t('game.skipped')}</Text>
             <Text style={styles.value}>{skippedQuestions || 0}</Text>
           </View>
 
@@ -476,7 +479,7 @@ const MultiplayerResultScreen = ({ route }) => {
               styles.scoreBox,
               { backgroundColor: theme.cardBackground || '#1f2937' },
             ]}>
-            <Text style={styles.label}>Accuracy</Text>
+            <Text style={styles.label}>{t('game.accuracy')}</Text>
             <Text style={styles.value}>{correctPercentage || 0}%</Text>
           </View>
 
@@ -489,7 +492,7 @@ const MultiplayerResultScreen = ({ route }) => {
                 navigation.navigate('PlayGame', { gametype: 'MULTIPLAYER' })
               }
               style={{ width: '100%', alignItems: 'center' }}>
-              <Text style={styles.newGameText}>Play Again (New Opponent)</Text>
+              <Text style={styles.newGameText}>{t('game.playAgainNewOpponent')}</Text>
             </TouchableOpacity>
           </LinearGradient>
 
@@ -503,10 +506,10 @@ const MultiplayerResultScreen = ({ route }) => {
               style={{ width: '100%', alignItems: 'center' }}>
               <Text style={styles.rematchText}>
                 {rematchRequested
-                  ? '⏳ Waiting for response...'
+                  ? t('game.waitingForResponse')
                   : rematchAccepted
-                    ? '✓ Rematch Starting...'
-                    : '🔄 Rematch with Same Opponent'}
+                    ? t('game.rematchStarting')
+                    : t('game.rematchSameOpponent')}
               </Text>
             </TouchableOpacity>
           </LinearGradient>
@@ -518,7 +521,7 @@ const MultiplayerResultScreen = ({ route }) => {
               styles.homeBtn,
               { backgroundColor: theme.cardBackground || '#052757ff' },
             ]}>
-            <Text style={styles.homeText}>Home</Text>
+            <Text style={styles.homeText}>{t('tabs.home')}</Text>
           </TouchableOpacity>
         </ScrollView>
       )}
@@ -541,10 +544,10 @@ const MultiplayerResultScreen = ({ route }) => {
               style={[styles.resultBadge, { backgroundColor: getResultColor() }]}>
               <Text style={styles.resultBadgeText}>
                 {gameResult === 'win'
-                  ? 'VICTORY'
+                  ? t('game.victory')
                   : gameResult === 'lose'
-                    ? 'DEFEAT'
-                    : 'DRAW'}
+                    ? t('game.defeat')
+                    : t('game.draw')}
               </Text>
             </View>
 
@@ -554,7 +557,7 @@ const MultiplayerResultScreen = ({ route }) => {
               <View style={styles.playerSide}>
                 <View style={styles.playerHeader}>
                   <Text style={styles.starIcon}>⭐</Text>
-                  <Text style={styles.labelTitle}>YOU</Text>
+                  <Text style={styles.labelTitle}>{t('game.you').toUpperCase()}</Text>
                 </View>
                 <Text style={styles.playerRating}>
                   {user?.pr?.pvp?.medium || user?.rating || 1000}
@@ -586,7 +589,7 @@ const MultiplayerResultScreen = ({ route }) => {
               {/* Opponent */}
               <View style={styles.opponentSide}>
                 <View style={styles.playerHeader}>
-                  <Text style={styles.labelTitle}>OPPONENT</Text>
+                  <Text style={styles.labelTitle}>{t('game.opponent').toUpperCase()}</Text>
                   <View style={styles.miniAvatar}>
                     <Text style={{ color: '#fff', fontSize: 10 }}>OP</Text>
                   </View>
@@ -606,10 +609,10 @@ const MultiplayerResultScreen = ({ route }) => {
             {/* ✅ Score Difference Indicator */}
             {gameResult !== 'draw' && (
               <View style={styles.scoreDiffContainer}>
-                <Text style={styles.scoreDiffLabel}>Score Difference</Text>
+                <Text style={styles.scoreDiffLabel}>{t('game.scoreDifference')}</Text>
                 <Text
                   style={[styles.scoreDiffValue, { color: getResultColor() }]}>
-                  {Math.abs(totalScore - opponentScore)} points
+                  {Math.abs(totalScore - opponentScore)} {t('game.points')}
                 </Text>
               </View>
             )}
@@ -622,7 +625,7 @@ const MultiplayerResultScreen = ({ route }) => {
               <Text style={styles.resultSubtitle}>{getResultMessage()}</Text>
               {/* Duration */}
               <Text style={styles.durationText}>
-                Duration:{' '}
+                {t('game.duration')}{' '}
                 <Text style={{ fontWeight: 'bold', color: '#fff' }}>
                   {durationSeconds}s
                 </Text>
@@ -633,7 +636,7 @@ const MultiplayerResultScreen = ({ route }) => {
             <TouchableOpacity
               style={[styles.okButton, { backgroundColor: getResultColor() }]}
               onPress={() => setShowModal(false)}>
-              <Text style={styles.okButtonText}>Continue</Text>
+              <Text style={styles.okButtonText}>{t('common.continue')}</Text>
             </TouchableOpacity>
           </Animated.View>
         </View>

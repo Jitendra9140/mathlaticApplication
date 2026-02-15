@@ -23,6 +23,7 @@ import messaging from '@react-native-firebase/messaging';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../context/ThemeContext';
 import CustomHeader from '../components/CustomHeader';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 const scale = size => (width / 375) * size;
@@ -32,6 +33,7 @@ const AddUserScreen = () => {
   const navigation = useNavigation();
   const isFocused = useIsFocused();
   const { theme } = useTheme();
+  const { t } = useTranslation();
 
   const [refreshing, setRefreshing] = useState(false);
   const [myFriends, setMyFriends] = useState([]); // Store friends separately
@@ -172,7 +174,7 @@ const AddUserScreen = () => {
       const data = await response.json();
 
       if (data.success) {
-        Toast.show({ type: 'success', text1: 'Friend Request Sent' });
+        Toast.show({ type: 'success', text1: t('success.requestSent') });
         // Update specific user in the list
         setDisplayedUsers(prev =>
           prev.map(u =>
@@ -180,7 +182,7 @@ const AddUserScreen = () => {
           ),
         );
       } else {
-        Toast.show({ type: 'error', text1: 'Request Failed', text2: data.message });
+        Toast.show({ type: 'error', text1: t('friends.requestFailed', { defaultValue: 'Request Failed' }), text2: data.message });
       }
     } catch (error) {
       console.log('Error sending friend request:', error);
@@ -210,16 +212,16 @@ const AddUserScreen = () => {
       );
 
       if (response.data.success) {
-        Toast.show({ type: 'success', text1: 'Request Cancelled' });
+        Toast.show({ type: 'success', text1: t('friends.requestCancelled') });
       } else {
         // Revert if failed
-        Toast.show({ type: 'error', text1: 'Failed to cancel' });
+        Toast.show({ type: 'error', text1: t('friends.failedToCancel') });
         fetchSearchedUsers(searchText); // Refresh to get true state
       }
 
     } catch (error) {
       console.log("❌ Error cancelling request:", error);
-      Toast.show({ type: 'error', text1: 'Error cancelling request' });
+      Toast.show({ type: 'error', text1: t('friends.errorCancelling') });
     }
   }
 
@@ -276,7 +278,7 @@ const AddUserScreen = () => {
           <View>
             <View style={{ flexDirection: 'row' }}>
               <Text style={[styles.usernameText, { color: theme.subText }]}>
-                Username:{' '}
+                {t('friends.username')}:{' '}
               </Text>
               <Text style={[styles.usernameText1, { color: theme.text }]}>
                 {item.username}
@@ -285,7 +287,7 @@ const AddUserScreen = () => {
 
             <View style={{ flexDirection: 'row' }}>
               <Text style={[styles.nameText, { color: theme.subText }]}>
-                Name:{' '}
+                {t('friends.name')}:{' '}
               </Text>
               <Text style={[styles.usernameText1, { color: theme.text }]}>
                 {fullName}
@@ -299,7 +301,7 @@ const AddUserScreen = () => {
               return (
                 <View style={{ flexDirection: 'row' }}>
                   <Text style={[styles.ratingText, { color: theme.subText }]}>
-                    PvP Rating:{' '}
+                    {t('friends.pvpRating')}:{' '}
                   </Text>
                   <Text style={[styles.usernameText1, { color: theme.text }]}>
                     {pvpRating}
@@ -317,7 +319,7 @@ const AddUserScreen = () => {
               styles.statusButton,
               { roomId: 'transparent' }, // No background for text status or subtle
             ]}>
-            <Text style={[styles.statusText, { color: '#4ADE80' }]}>Friend</Text>
+            <Text style={[styles.statusText, { color: '#4ADE80' }]}>{t('friends.friend')}</Text>
           </View>
         ) : status === 'pending' ? (
           <TouchableOpacity
@@ -327,7 +329,7 @@ const AddUserScreen = () => {
             ]}
             onPress={() => handleCancelRequest(item._id)}>
             {/* Click to Cancel */}
-            <Text style={styles.addText}>Pending</Text>
+            <Text style={styles.addText}>{t('friends.pending')}</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
@@ -389,7 +391,7 @@ const AddUserScreen = () => {
       style={{ flex: 1, }}>
       <View style={{ flex: 1, paddingTop: height * 0.03 }}>
         <CustomHeader
-          title="FRIENDS"
+          title={t('menu.friends')}
           onBack={() => navigation.goBack()}
           rightIcon={
             <View style={styles.notificationContainer}>
@@ -429,7 +431,7 @@ const AddUserScreen = () => {
                 color={theme.subText || '#94A3B8'}
               />
               <TextInput
-                placeholder="Search Contacts"
+                placeholder={t('friends.searchPlaceholder')}
                 placeholderTextColor={theme.subText || '#94A3B8'}
                 style={[styles.searchInput, { color: theme.text }]}
                 value={searchText}
@@ -452,7 +454,7 @@ const AddUserScreen = () => {
                       { backgroundColor: theme.cardBackground || '#1E293B' },
                     ]}>
                     <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                      Invite & Connect
+                      {t('friends.inviteConnect')}
                     </Text>
 
                     <TouchableOpacity
@@ -464,7 +466,7 @@ const AddUserScreen = () => {
                         style={styles.iconLeft}
                       />
                       <Text style={styles.inviteText}>
-                        Invite Friends via WhatsApp or SMS
+                        {t('friends.inviteViaWhatsApp')}
                       </Text>
                     </TouchableOpacity>
 
@@ -477,14 +479,14 @@ const AddUserScreen = () => {
                         <FontAwesome name="facebook" size={scale(22)} color="#fff" />
                       </View>
                       <Text style={[styles.inviteText, { color: theme.text }]}>
-                        Facebook Friends
+                        {t('friends.facebookFriends')}
                       </Text>
                     </TouchableOpacity>
                   </View>
                 )}
 
                 <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                  {searchText.trim() !== '' ? 'Search Results' : `My Friends (${displayedUsers.length})`}
+                  {searchText.trim() !== '' ? t('friends.searchResults') : `${t('friends.myFriends')} (${displayedUsers.length})`}
                 </Text>
                 <ScrollView
                   refreshControl={
@@ -499,7 +501,7 @@ const AddUserScreen = () => {
                     contentContainerStyle={{ paddingBottom: height * 0.1 }}
                     ListEmptyComponent={
                       <View style={{ alignItems: 'center', marginTop: 20 }}>
-                        <Text style={{ color: theme.subText }}>No users found.</Text>
+                        <Text style={{ color: theme.subText }}>{t('friends.noUsersFound')}</Text>
                       </View>
                     }
                   />
@@ -666,4 +668,3 @@ const styles = StyleSheet.create({
 });
 
 export default AddUserScreen;
-

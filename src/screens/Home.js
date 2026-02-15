@@ -21,6 +21,7 @@ import { useTheme } from '../context/ThemeContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSocket } from '../context/Socket';
 import Toast from 'react-native-toast-message';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 const scaleFont = size => size * PixelRatio.getFontScale();
@@ -30,6 +31,7 @@ const Home = () => {
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
   const socket = useSocket();
+  const { t } = useTranslation();
 
   const [isMuted, setIsMuted] = useState(false);
 
@@ -76,8 +78,8 @@ const Home = () => {
         handleDismissPopup();
         Toast.show({
           type: 'info',
-          text1: 'Challenge Expired',
-          text2: 'The challenge has expired',
+          text1: t('multiplayer.challengeExpired'),
+          text2: t('multiplayer.challengeExpired'),
         });
       }
     };
@@ -88,9 +90,9 @@ const Home = () => {
         handleDismissPopup();
         Toast.show({
           type: 'info',
-          text1: 'Challenge Cancelled',
-          text2: `${data.canceller?.username || 'Opponent'
-            } cancelled the challenge`,
+          text1: t('multiplayer.challengeCancelled'),
+          text2: `${data.canceller?.username || t('multiplayer.opponent')
+            } ${t('multiplayer.challengeCancelled')}`,
         });
       }
     };
@@ -112,8 +114,8 @@ const Home = () => {
     if (!socket || !socket.connected) {
       Toast.show({
         type: 'error',
-        text1: 'Connection Error',
-        text2: 'Please check your connection',
+        text1: t('notifications.connectionError'),
+        text2: t('notifications.checkConnection'),
       });
       return;
     }
@@ -127,8 +129,8 @@ const Home = () => {
     // Show loading toast
     Toast.show({
       type: 'success',
-      text1: 'Challenge Accepted!',
-      text2: 'Starting game...',
+      text1: t('multiplayer.challengeAccepted'),
+      text2: t('multiplayer.startingGame'),
       visibilityTime: 2000,
     });
 
@@ -203,8 +205,8 @@ const Home = () => {
       setWaitingForGame(false);
       Toast.show({
         type: 'error',
-        text1: 'Challenge Failed',
-        text2: err.message || 'Something went wrong',
+        text1: t('multiplayer.challengeFailed'),
+        text2: err.message || t('errors.somethingWentWrong'),
       });
     };
 
@@ -216,7 +218,7 @@ const Home = () => {
     if (!socket || !socket.connected) {
       Toast.show({
         type: 'error',
-        text1: 'Connection Error',
+        text1: t('notifications.connectionError'),
       });
       return;
     }
@@ -233,8 +235,8 @@ const Home = () => {
 
     Toast.show({
       type: 'info',
-      text1: 'Challenge Declined',
-      text2: 'Challenge has been declined',
+      text1: t('multiplayer.challengeDeclined'),
+      text2: t('multiplayer.challengeDeclined'),
     });
   };
 
@@ -305,7 +307,7 @@ const Home = () => {
                   </View>
 
                   {/* Title */}
-                  <Text style={styles.popupTitle}>⚔️ Challenge Received!</Text>
+                  <Text style={styles.popupTitle}>⚔️ {t('multiplayer.challengeReceived')}</Text>
 
                   {/* Challenger Info */}
                   <View style={styles.challengerInfo}>
@@ -321,7 +323,7 @@ const Home = () => {
                         {challengeData.challenger.username}
                       </Text>
                       <Text style={styles.challengerRating}>
-                        ⭐ Rating: {challengeData.challenger.rating}
+                        ⭐ {t('multiplayer.rating')}: {challengeData.challenger.rating}
                       </Text>
                     </View>
                   </View>
@@ -352,7 +354,7 @@ const Home = () => {
 
                   {/* Message */}
                   <Text style={styles.popupMessage}>
-                    wants to challenge you to a match!
+                    {t('multiplayer.wantsToChallenge')}
                   </Text>
 
                   {/* Action Buttons */}
@@ -366,7 +368,7 @@ const Home = () => {
                         size={22}
                         color="#fff"
                       />
-                      <Text style={styles.declineButtonText}>Decline</Text>
+                      <Text style={styles.declineButtonText}>{t('multiplayer.declineChallenge')}</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -383,14 +385,14 @@ const Home = () => {
                           size={22}
                           color="#fff"
                         />
-                        <Text style={styles.acceptButtonText}>Accept</Text>
+                        <Text style={styles.acceptButtonText}>{t('multiplayer.acceptChallenge')}</Text>
                       </LinearGradient>
                     </TouchableOpacity>
                   </View>
 
                   {/* Expiration Notice */}
                   <Text style={styles.expirationText}>
-                    ⏱️ Challenge expires in 60 seconds
+                    ⏱️ {t('multiplayer.challengeExpiresIn')}
                   </Text>
                 </LinearGradient>
               </Animated.View>
@@ -414,8 +416,8 @@ const Home = () => {
               size={60}
               color="#10B981"
             />
-            <Text style={styles.loadingTitle}>Starting Game...</Text>
-            <Text style={styles.loadingSubtext}>Preparing your match</Text>
+            <Text style={styles.loadingTitle}>{t('multiplayer.startingGame')}</Text>
+            <Text style={styles.loadingSubtext}>{t('multiplayer.preparingMatch')}</Text>
             <View style={styles.dotsContainer}>
               <View style={[styles.dot, styles.dot1]} />
               <View style={[styles.dot, styles.dot2]} />
@@ -464,7 +466,7 @@ const Home = () => {
           source={require('../assets/pluse.png')}
           style={styles.ticketIcon}
         />
-        <Text style={styles.newText}>PRACTICE</Text>
+        <Text style={styles.newText}>{t('game.practice').toUpperCase()}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
@@ -477,7 +479,7 @@ const Home = () => {
           source={require('../assets/pluse.png')}
           style={styles.ticketIcon}
         />
-        <Text style={styles.newText}>PLAY</Text>
+        <Text style={styles.newText}>{t('game.play').toUpperCase()}</Text>
       </TouchableOpacity>
     </View>
   );

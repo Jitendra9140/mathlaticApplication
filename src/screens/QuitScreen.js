@@ -16,8 +16,12 @@ import Icon from 'react-native-vector-icons/Ionicons';
 const { width, height } = Dimensions.get('window');
 const scaleFont = (size) => size * PixelRatio.getFontScale();
 
+import { useTranslation } from 'react-i18next';
+
 const QuitScreen = () => {
     const navigation = useNavigation();
+    const { t } = useTranslation();
+
     return (
         <ImageBackground
             source={require('../assets/backGroundImage.png')}
@@ -25,8 +29,8 @@ const QuitScreen = () => {
             resizeMode="cover"
         >
             <View style={styles.modalBox}>
-                <Text style={styles.title}>Are you sure you want to quit the game?</Text>
-                <Text style={styles.subtitle}>Your current score is 0.0</Text>
+                <Text style={styles.title}>{t('quit.title')}</Text>
+                <Text style={styles.subtitle}>{t('quit.scoreMessage', { score: '0.0' })}</Text>
                 <View style={styles.button}>
                     <TouchableOpacity
                         onPress={() => BackHandler.exitApp()}
@@ -37,7 +41,7 @@ const QuitScreen = () => {
                             // end={{ x: 0, y: 0 }}
                             style={styles.gradientBtn}
                         >
-                            <Text style={styles.buttonText}>YES</Text>
+                            <Text style={styles.buttonText}>{t('quit.yes')}</Text>
                         </LinearGradient>
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => {

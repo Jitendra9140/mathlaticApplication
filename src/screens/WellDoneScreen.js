@@ -20,6 +20,7 @@ import {
   stopBackgroundMusic,
 } from '../utils/playBackgroundMusic';
 import {useTheme} from '../context/ThemeContext'; // ✅ Import theme
+import { useTranslation } from 'react-i18next';
 
 const {width, height} = Dimensions.get('window');
 const scale = size => (width / 375) * size;
@@ -29,6 +30,7 @@ const WellDoneScreen = ({route}) => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const {theme} = useTheme(); // ✅ Get current theme
+  const { t } = useTranslation();
 
   const {
     totalScore,
@@ -79,14 +81,14 @@ const WellDoneScreen = ({route}) => {
         autoStart
         fallSpeed={4000}
       />
-      <Text style={styles.title}>Well Done</Text>
+      <Text style={styles.title}>{t('wellDone.title')}</Text>
 
       <View
         style={[
           styles.scoreBox,
           {backgroundColor: theme.cardBackground || '#1E293B'},
         ]}>
-        <Text style={styles.label}>Total Score</Text>
+        <Text style={styles.label}>{t('wellDone.totalScore')}</Text>
         <Text style={styles.value}>{totalScore}</Text>
       </View>
       <View
@@ -94,7 +96,7 @@ const WellDoneScreen = ({route}) => {
           styles.scoreBox,
           {backgroundColor: theme.cardBackground || '#1E293B'},
         ]}>
-        <Text style={styles.label}>Correct Count</Text>
+        <Text style={styles.label}>{t('wellDone.correctCount')}</Text>
         <Text style={styles.value}>{correctCount}</Text>
       </View>
       <View
@@ -102,7 +104,7 @@ const WellDoneScreen = ({route}) => {
           styles.scoreBox,
           {backgroundColor: theme.cardBackground || '#1E293B'},
         ]}>
-        <Text style={styles.label}>Incorrect Count</Text>
+        <Text style={styles.label}>{t('wellDone.incorrectCount')}</Text>
         <Text style={styles.value}>{inCorrectCount}</Text>
       </View>
       <View
@@ -110,7 +112,7 @@ const WellDoneScreen = ({route}) => {
           styles.scoreBox,
           {backgroundColor: theme.cardBackground || '#1E293B'},
         ]}>
-        <Text style={styles.label}>Skipped Questions</Text>
+        <Text style={styles.label}>{t('wellDone.skippedQuestions')}</Text>
         <Text style={styles.value}>{skippedQuestions}</Text>
       </View>
       <View
@@ -118,7 +120,7 @@ const WellDoneScreen = ({route}) => {
           styles.scoreBox,
           {backgroundColor: theme.cardBackground || '#1E293B'},
         ]}>
-        <Text style={styles.label}>Correct Percentage</Text>
+        <Text style={styles.label}>{t('wellDone.correctPercentage')}</Text>
         <Text style={styles.value}>{correctPercentage}%</Text>
       </View>
 
@@ -137,7 +139,7 @@ const WellDoneScreen = ({route}) => {
             })
           }
           style={{width: '100%', alignItems: 'center'}}>
-          <Text style={styles.newGameText}>New Game</Text>
+          <Text style={styles.newGameText}>{t('wellDone.newGame')}</Text>
         </TouchableOpacity>
       </LinearGradient>
 
@@ -148,7 +150,7 @@ const WellDoneScreen = ({route}) => {
           styles.homeBtn,
           {backgroundColor: theme.cardBackground || '#fff'},
         ]}>
-        <Text style={[styles.homeText, {color: '#fff'}]}>Home</Text>
+        <Text style={[styles.homeText, {color: '#fff'}]}>{t('wellDone.home')}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

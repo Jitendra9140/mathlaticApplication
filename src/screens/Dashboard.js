@@ -5,6 +5,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { BarChart } from 'react-native-gifted-charts';
 import { PieChart } from 'react-native-svg-charts';
 import { useNavigation } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 
 const { DoughnutChart } = require('react-native-gifted-charts');
 const { width, height } = Dimensions.get('window');
@@ -14,6 +15,7 @@ const scaleFont = (size) => size * PixelRatio.getFontScale();
 const Dashboard = () => {
     const navigation = useNavigation();
     const insets = useSafeAreaInsets();
+    const { t } = useTranslation();
     const barData1 = [
         { value: 20000 },
         { value: 30000 },
@@ -66,7 +68,7 @@ const Dashboard = () => {
                     <TouchableOpacity onPress={() => {
                         navigation.navigate("StateData");
                     }}>
-                    <Text style={styles.headerTitle}>Data</Text>
+                    <Text style={styles.headerTitle}>{t('data.title')}</Text>
                     </TouchableOpacity>
                 </View>
                 {/* Last Data Bar Chart */}
@@ -85,7 +87,7 @@ const Dashboard = () => {
                         fontSize: scale(14),
                         marginBottom: scale(1)
                     }}>
-                        Last Data
+                        {t('data.lastData')}
                     </Text>
                     <View style={{ marginEnd: 0 }}>
                         <BarChart
@@ -127,11 +129,11 @@ const Dashboard = () => {
                     alignItems: "center",
                 }}>
                     <View style={{ flexDirection: "row", justifyContent: "space-between", gap: "60%" }}>
-                        <Text style={{ color: "#8e8e8e" }}>Last Income</Text>
+                        <Text style={{ color: "#8e8e8e" }}>{t('data.lastIncome')}</Text>
                         <Text style={{ color: "#8e8e8e" }}>+ 55%</Text>
                     </View>
                     <View style={{ flexDirection: "row", justifyContent: "space-evenly", gap: 26, top: 10 }}>
-                        <Text style={{ color: "#8e8e8e", fontWeight: "bold", }}>Apr - jan</Text>
+                        <Text style={{ color: "#8e8e8e", fontWeight: "bold", }}>{t('data.aprJan')}</Text>
                         <View style={{ bottom: 30 }}>
                             <PieChart
                                 style={{ height: 130, width: width * 0.3, }}
@@ -143,9 +145,9 @@ const Dashboard = () => {
                             >
                             </PieChart>
                         </View>
-                        <Text style={{ color: "#8e8e8e", fontWeight: "bold" }}>Month to Month</Text>
+                        <Text style={{ color: "#8e8e8e", fontWeight: "bold" }}>{t('data.monthToMonth')}</Text>
                     </View>
-                    <Text style={{ color: "#fff", fontWeight: "bold", start: "35%", bottom: "13%" }}>Increase:$456.8</Text>
+                    <Text style={{ color: "#fff", fontWeight: "bold", start: "35%", bottom: "13%" }}>{t('data.increase')}: $456.8</Text>
                     <View style={{ flexDirection: "row", gap: 10, end: 80 }}>
                         <Text style={{ color: "#000", backgroundColor: "#3DD34C", padding: 7, borderRadius: 8, fontWeight: "bold" }}>GNote</Text>
                         <Text style={{ color: "#000", backgroundColor: "#414CAA", padding: 7, borderRadius: 8, fontWeight: "bold" }}>GNote</Text>
@@ -164,7 +166,7 @@ const Dashboard = () => {
                 }}>
                     {/* Header */}
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: scale(4) }}>
-                        <Text style={{ color: '#5f5f5f', fontWeight: 'bold', fontSize: scale(13) }}>Normals Chart</Text>
+                        <Text style={{ color: '#5f5f5f', fontWeight: 'bold', fontSize: scale(13) }}>{t('data.normalsChart')}</Text>
                         <Text style={{ color: '#ccc', fontWeight: 'bold', fontSize: scale(13) }}>+ 55%</Text>
                     </View>
 

@@ -49,8 +49,11 @@ const getMathSymbol = word => {
   return symbolMap[word] || word;
 };
 
+import { useTranslation } from 'react-i18next';
+
 const MultiPlayerGame = () => {
   /* ================= HOOKS & CONTEXT ================= */
+  const { t } = useTranslation();
   const socket = useSocket();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
@@ -192,12 +195,12 @@ const MultiPlayerGame = () => {
       () => {
         if (!gameEnded) {
           Alert.alert(
-            'Leave Game?',
-            'Are you sure you want to leave? You will lose the match.',
+            t('game.leaveGameTitle'),
+            t('game.leaveGameMessage'),
             [
-              { text: 'Cancel', style: 'cancel' },
+              { text: t('common.cancel'), style: 'cancel' },
               {
-                text: 'Leave',
+                text: t('game.leave'),
                 style: 'destructive',
                 onPress: handleGameExit,
               },
@@ -269,11 +272,11 @@ const MultiPlayerGame = () => {
 
       if (!gameEnded && !hasNavigatedToResultRef.current) {
         Alert.alert(
-          'Connection Lost',
-          'You have been disconnected from the server.',
+          t('errors.connectionLost'),
+          t('errors.connectionLostMessage'),
           [
             {
-              text: 'OK',
+              text: t('common.ok'),
               onPress: () => {
                 stopEffect('ticktock');
                 navigation.replace('BottomTab');
@@ -425,11 +428,11 @@ const MultiPlayerGame = () => {
       // ✅ NO need to emit - server already handled cleanup
 
       Alert.alert(
-        'Opponent Disconnected',
-        'Your opponent has left the game. You win!',
-        [
-          {
-            text: 'OK',
+          t('errors.connectionLostTitle'),
+          t('errors.connectionLostMessage'),
+          [
+            {
+              text: t('common.ok'),
             onPress: () => {
               const attempts = correctAnswersRef.current + incorrectCountRef.current;
               const acc = attempts > 0 ? Math.round((correctAnswersRef.current / attempts) * 100) : 0;
@@ -459,7 +462,7 @@ const MultiPlayerGame = () => {
     };
     const handleError = data => {
       console.error('❌ Socket error:', data);
-      Alert.alert('Error', data.message || 'An error occurred');
+      Alert.alert(t('common.error'), data.message || t('errors.somethingWentWrong'));
     };
 
     const handleOpponentEmoji = data => {
@@ -474,15 +477,15 @@ const MultiPlayerGame = () => {
     const handleGracePeriod = data => {
       console.log('⏳ game-in-grace-period:', data);
       Alert.alert(
-        'Opponent Disconnected',
-        data.message || 'Waiting for opponent to reconnect...',
+        t('game.opponentDisconnectedTitle'),
+        data.message || t('game.waitingForOpponent'),
       );
       // Set a state to show a "Waiting..." banner?
     };
 
     const handleOpponentReconnected = data => {
       console.log('♻️ opponent-reconnected:', data);
-      Alert.alert('Reconnected', data.message || 'Opponent has reconnected!');
+      Alert.alert(t('game.reconnectedTitle'), data.message || t('game.reconnectedMessage'));
     };
 
     const handleGracePeriodExpired = data => {
@@ -771,7 +774,7 @@ const MultiPlayerGame = () => {
       setAnswerHistory(prev => [{ isCorrect }, ...prev].slice(0, 8));
 
       if (isCorrect) {
-        setBonusText('+4 Bonus');
+        setBonusText(t('game.bonus'));
       } else {
         setBonusText('');
       }

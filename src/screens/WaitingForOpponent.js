@@ -12,11 +12,13 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSocket } from '../context/Socket';
 import LinearGradient from 'react-native-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useTranslation } from 'react-i18next';
 
 const WaitingForOpponent = () => {
   const socket = useSocket();
   const navigation = useNavigation();
   const route = useRoute();
+  const { t } = useTranslation();
 
   const { challengedUser, diff, timer, symbol } = route.params;
 

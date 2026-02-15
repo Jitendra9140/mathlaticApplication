@@ -22,6 +22,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import Toast from 'react-native-toast-message';
 import { useSocket } from '../context/Socket';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 const scaleFont = size => size * PixelRatio.getFontScale();
@@ -36,6 +37,7 @@ const GameNotifications = () => {
   const navigation = useNavigation();
   const { theme } = useTheme();
   const socket = useSocket();
+  const { t } = useTranslation();
 
   const [notifications, setNotifications] = useState([]); // Friend requests
   const [loading, setLoading] = useState(false);
@@ -65,10 +67,9 @@ const GameNotifications = () => {
             user: req.requester.username || 'Unknown User',
             time: req.createdAt,
             type: 'friend_request',
-            message: 'Has sent you a friend request.',
-            fullMessage: `User ${req.requester.username || 'Unknown'
-              } wants to be your friend.`,
-            actions: ['Accept', 'Reject'],
+            message: t('notifications.sentRequest'),
+            fullMessage: t('notifications.wantsToBeFriend', { user: req.requester.username || 'Unknown' }),
+            actions: [t('common.accept'), t('common.reject')],
             recipient: req.recipient,
             requesterId: req.requester._id,
           }));
@@ -124,11 +125,9 @@ const GameNotifications = () => {
         user: data.challenger.username,
         time: new Date().toISOString(),
         type: 'challenge_received',
-        message: 'Has challenged you to a game!',
-        fullMessage: `${data.challenger.username
-          } wants to play: ${data.gameSettings.diff.toUpperCase()} difficulty, ${data.gameSettings.timer
-          }s timer`,
-        actions: ['Accept', 'Decline'],
+        message: t('notifications.challengedYou'),
+        fullMessage: `${data.challenger.username} ${t('notifications.wantsToPlay')}: ${data.gameSettings.diff.toUpperCase()} ${t('common.difficulty')}, ${data.gameSettings.timer}s ${t('common.timer')}`,
+        actions: [t('common.accept'), t('common.decline')],
         challengeData: data,
       };
 
@@ -141,8 +140,8 @@ const GameNotifications = () => {
       // ✅ Show toast notification
       Toast.show({
         type: 'info',
-        text1: '🎮 Game Challenge!',
-        text2: `${data.challenger.username} challenged you`,
+        text1: t('notifications.gameChallenge'),
+        text2: t('notifications.challengedYouName', { name: data.challenger.username }),
         position: 'top',
         visibilityTime: 4000,
       });
@@ -169,13 +168,13 @@ const GameNotifications = () => {
     const past = new Date(isoString);
     const diffInSeconds = Math.floor((now - past) / 1000);
 
-    if (diffInSeconds < 60) return 'Just now';
+    if (diffInSeconds < 60) return t('time.justNow');
     const diffInMinutes = Math.floor(diffInSeconds / 60);
-    if (diffInMinutes < 60) return `${diffInMinutes} min ago`;
+    if (diffInMinutes < 60) return t('time.minAgo', { count: diffInMinutes });
     const diffInHours = Math.floor(diffInMinutes / 60);
-    if (diffInHours < 24) return `${diffInHours} hr ago`;
+    if (diffInHours < 24) return t('time.hrAgo', { count: diffInHours });
     const diffInDays = Math.floor(diffInHours / 24);
-    if (diffInDays < 30) return `${diffInDays} d ago`;
+    if (diffInDays < 30) return t('time.dayAgo', { count: diffInDays });
 
     return past.toLocaleDateString();
   };
@@ -213,8 +212,9 @@ const GameNotifications = () => {
     if (notification.type === 'friend_request') {
       try {
         const token = await AsyncStorage.getItem('authToken');
+        const isAccept = actionType === t('common.accept') || actionType === 'Accept';
         const url =
-          actionType === 'Accept'
+            isAccept
             ? 'http://43.204.167.118:3000/api/friend/accept-friend'
             : 'http://43.204.167.118:3000/api/friend/reject-friend';
 
@@ -232,11 +232,11 @@ const GameNotifications = () => {
 
         Toast.show({
           type: 'success',
-          text1: `Friend Request ${actionType}ed`,
+          text1: isAccept ? t('notifications.friendRequestAccepted') : t('notifications.friendRequestRejected'),
         });
       } catch (error) {
         console.error('Friend request action error:', error);
-        Toast.show({ type: 'error', text1: 'Action Failed' });
+        Toast.show({ type: 'error', text1: t('notifications.actionFailed') });
         fetchNotifications();
       }
     }
@@ -244,7 +244,7 @@ const GameNotifications = () => {
     // ✅ Handle GAME CHALLENGES
     if (notification.type === 'challenge_received') {
       if (!socket || !socket.connected) {
-        Toast.show({ type: 'error', text1: 'Connection error' });
+        Toast.show({ type: 'error', text1: t('errors.connectionError') });
         return;
       }
 
@@ -253,7 +253,9 @@ const GameNotifications = () => {
         prev.filter(n => n.id !== notification.id),
       );
 
-      if (actionType === 'Accept') {
+      const isAccept = actionType === t('common.accept') || actionType === 'Accept';
+
+      if (isAccept) {
         console.log(
           '✅ Accepting challenge:',
           notification.challengeData.challengeId,
@@ -269,8 +271,8 @@ const GameNotifications = () => {
 
           Toast.show({
             type: 'success',
-            text1: 'Challenge Accepted!',
-            text2: 'Starting game...',
+            text1: t('notifications.challengeAccepted'),
+            text2: t('notifications.startingGame'),
           });
 
           // Navigate to game
@@ -290,7 +292,7 @@ const GameNotifications = () => {
         socket.once('game-started', data => {
           console.log('🎮 Game started event');
         });
-      } else if (actionType === 'Decline') {
+      } else {
         console.log(
           '❌ Declining challenge:',
           notification.challengeData.challengeId,
@@ -302,7 +304,7 @@ const GameNotifications = () => {
 
         Toast.show({
           type: 'info',
-          text1: 'Challenge Declined',
+          text1: t('notifications.challengeDeclined'),
         });
       }
     }
@@ -312,7 +314,7 @@ const GameNotifications = () => {
 
   const ActionButton = ({ type, action, notification }) => {
     if (type === 'friend_request') {
-      const isAccept = action === 'Accept';
+      const isAccept = action === t('common.accept') || action === 'Accept';
       return (
         <TouchableOpacity
           onPress={() => handleAction(notification, action)}
@@ -327,7 +329,7 @@ const GameNotifications = () => {
     }
 
     if (type === 'challenge_received') {
-      const isAccept = action === 'Accept';
+      const isAccept = action === t('common.accept') || action === 'Accept';
       return (
         <TouchableOpacity
           onPress={() => handleAction(notification, action)}
@@ -430,7 +432,7 @@ const GameNotifications = () => {
           />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.text || 'black' }]}>
-          NOTIFICATIONS
+          {t('notifications.title')}
         </Text>
         <View style={styles.rightPlaceholder} />
       </View>
@@ -440,8 +442,7 @@ const GameNotifications = () => {
       {allNotifications.length > 0 && (
         <View style={styles.countBadge}>
           <Text style={styles.countText}>
-            {allNotifications.length} Notification
-            {allNotifications.length !== 1 ? 's' : ''}
+            {allNotifications.length} {t('notifications.notification')}{allNotifications.length !== 1 ? 's' : ''}
           </Text>
         </View>
       )}
@@ -461,10 +462,10 @@ const GameNotifications = () => {
             <View style={styles.emptyContainer}>
               <Text style={styles.emptyIcon}>🔔</Text>
               <Text style={[styles.emptyText, { color: theme.subText }]}>
-                No new notifications
+                {t('notifications.noNotifications')}
               </Text>
               <Text style={[styles.emptySubtext, { color: theme.subText }]}>
-                You're all caught up!
+                {t('notifications.caughtUp')}
               </Text>
             </View>
           ) : (

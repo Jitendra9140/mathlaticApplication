@@ -11,12 +11,14 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../context/ThemeContext'; // ✅ Theme hook
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 
 const ChooseThemeIntroScreen = () => {
   const navigation = useNavigation();
   const { theme } = useTheme();
+  const { t } = useTranslation();
 
   return (
     <LinearGradient
@@ -24,7 +26,7 @@ const ChooseThemeIntroScreen = () => {
       style={styles.container}>
       <View style={styles.innerContainer}>
         {/* Title */}
-        <Text style={styles.title}>CHOOSE THEME</Text>
+        <Text style={styles.title}>{t('friends.chooseThemeTitle')}</Text>
 
         {/* Center Image */}
         <Image
@@ -38,7 +40,7 @@ const ChooseThemeIntroScreen = () => {
           <TouchableOpacity
             onPress={() => navigation.replace('AddFriendScreen')}
             style={styles.skipButton}>
-            <Text style={styles.skipText}>Skip</Text>
+            <Text style={styles.skipText}>{t('common.skip')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -49,7 +51,7 @@ const ChooseThemeIntroScreen = () => {
               styles.continueButton,
               { backgroundColor: theme.primary || '#FB923C' },
             ]}>
-            <Text style={styles.continueText}>Continue</Text>
+            <Text style={styles.continueText}>{t('common.continue')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -117,4 +119,3 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 });
-

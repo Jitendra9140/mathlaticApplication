@@ -21,9 +21,12 @@ const normalize = size => {
   return Math.round(PixelRatio.roundToNearestPixel(newSize));
 };
 
+import { useTranslation } from 'react-i18next';
+
 const ForgetPassword = () => {
   const navigation = useNavigation();
   const route = useRoute();
+  const { t } = useTranslation();
 
   const email = route.params?.email || '';
 
@@ -48,7 +51,7 @@ const ForgetPassword = () => {
     const code = otp.join('');
 
     if (code.length < 6) {
-      setErrorText('Please enter complete OTP');
+      setErrorText(t('errors.completeOtp'));
       return;
     }
 
@@ -67,14 +70,14 @@ const ForgetPassword = () => {
       const result = await response.json();
 
       if (!response.ok || result.success === false) {
-        setErrorText(result.message || 'Invalid OTP');
+        setErrorText(result.message || t('errors.invalidOtp'));
         return;
       }
 
       // ✅ OTP verified → show new password field
       setStep(2);
     } catch (err) {
-      setErrorText('Network error. Please try again.');
+      setErrorText(t('errors.networkError'));
     }
   };
 
@@ -95,22 +98,22 @@ const ForgetPassword = () => {
       const result = await response.json();
 
       if (!response.ok || result.success === false) {
-        setErrorText(result.message || 'Unable to resend OTP');
+        setErrorText(result.message || t('errors.resendFailed'));
         return;
       }
 
       setOtp(['', '', '', '', '', '']);
       inputRefs.current[0]?.focus();
-      setErrorText(result.message || 'OTP sent again');
+      setErrorText(result.message || t('auth.otpSentAgain'));
     } catch (err) {
-      setErrorText('Network error while resending OTP');
+      setErrorText(t('errors.resendNetworkError'));
     }
   };
 
   /* ================= RESET PASSWORD ================= */
   const handleResetPassword = async () => {
     if (newPassword.length < 6) {
-      setErrorText('Password must be at least 6 characters long');
+      setErrorText(t('errors.passwordTooShort'));
       return;
     }
 
@@ -132,14 +135,14 @@ const ForgetPassword = () => {
       const result = await response.json();
 
       if (!response.ok || result.success === false) {
-        setErrorText(result.message || 'Failed to reset password');
+        setErrorText(result.message || t('errors.resetPasswordFailed'));
         return;
       }
 
       // ✅ Password changed
       navigation.replace('Login');
     } catch (err) {
-      setErrorText('Network error. Please try again.');
+      setErrorText(t('errors.networkError'));
     }
   };
 
@@ -171,7 +174,7 @@ const ForgetPassword = () => {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
           <Icon name="caret-back-outline" size={normalize(29)} color="white" />
         </TouchableOpacity>
-        <Text style={styles.title}>Forgot Password</Text>
+        <Text style={styles.title}>{t('auth.forgotPasswordTitle')}</Text>
       </View>
 
       <View style={styles.boxWrapper}>
@@ -199,7 +202,7 @@ const ForgetPassword = () => {
             </View>
 
             <TouchableOpacity onPress={handleResend}>
-              <Text style={styles.resend}>Resend</Text>
+              <Text style={styles.resend}>{t('auth.resendOtp')}</Text>
             </TouchableOpacity>
           </>
         )}
@@ -214,7 +217,7 @@ const ForgetPassword = () => {
               style={styles.inputIcon}
             />
             <TextInput
-              placeholder="Create New Password"
+              placeholder={t('auth.createNewPassword')}
               placeholderTextColor="#94A3B8"
               style={styles.input}
               secureTextEntry
@@ -229,7 +232,7 @@ const ForgetPassword = () => {
             style={styles.button}
             onPress={handleResetPassword}>
             <Text style={styles.buttonText}>
-              Reset Password
+              {t('auth.resetPassword')}
             </Text>
           </TouchableOpacity>
         )}

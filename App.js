@@ -70,6 +70,7 @@ import SelectOpponent from './src/screens/SelectOpponent';
 import GameChallengeScreen from './src/screens/ChallengeScreen';
 import ChallengeFriends from './src/screens/ChallengeScreen';
 import WaitingForOpponent from './src/screens/WaitingForOpponent';
+import LanguageSettingsScreen from './src/screens/LanguageSettingsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -313,6 +314,10 @@ const App = () => {
                         <Stack.Screen
                           name="UserProfile"
                           component={UserProfile}
+                        />
+                        <Stack.Screen
+                          name="LanguageSettingsScreen"
+                          component={LanguageSettingsScreen}
                         />
 
                       </Stack.Navigator>

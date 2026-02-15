@@ -11,12 +11,14 @@ import {
 } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
+import { useTranslation } from 'react-i18next';
 
 const { width } = Dimensions.get('window');
 
 export default function ChangeDifficultyScreen({ route }) {
   const navigation = useNavigation();
   const { gametype } = route.params || {};
+  const { t } = useTranslation();
 
   const handleSelect = (difficulty) => {
     navigation.navigate('PlayGame', { selectedDifficulty: difficulty, gametype });
@@ -37,7 +39,7 @@ export default function ChangeDifficultyScreen({ route }) {
 
       <View style={styles.modalWrapper}>
         <View style={styles.modalContent}>
-          <Text style={styles.title}>Change Difficulty</Text>
+          <Text style={styles.title}>{t('difficulty.changeDifficulty')}</Text>
 
           {['easy', 'medium', 'hard'].map((level) => (
             <TouchableOpacity
@@ -50,7 +52,7 @@ export default function ChangeDifficultyScreen({ route }) {
                 style={styles.difficultyBtn}
               >
                 <Text style={styles.difficultyText}>
-                  {level.toUpperCase()}
+                  {t('difficulty.' + level).toUpperCase()}
                 </Text>
               </LinearGradient>
             </TouchableOpacity>

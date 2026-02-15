@@ -1,6 +1,6 @@
 
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,33 +8,27 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
-  Image,
-  PixelRatio,
-  Platform,
   Alert,
-  SafeAreaView,
-  StatusBar,
-  BackHandler,
 } from 'react-native';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import LinearGradient from 'react-native-linear-gradient';
 import Toast from 'react-native-toast-message';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Icon6 from 'react-native-vector-icons/FontAwesome6';
-import CustomHeader from '../components/CustomHeader';
+import { useTranslation } from 'react-i18next';
 import AuthHeader from '../components/AuthHeader';
-
 import { wp, hp, normalizeFont } from '../utils/Responsive';
-const { width } = Dimensions.get('window');
+import { AuthContext } from '../context/AuthProvider';
 
+const { width, height } = Dimensions.get('window');
 
 export default function Login() {
   const insets = useSafeAreaInsets();
   const passwordInputRef = useRef(null);
   const navigation = useNavigation();
-  const { login } = React.useContext(require('../context/AuthProvider').AuthContext); // 🔹 Import context
+  const { login } = React.useContext(AuthContext);
+  const { t } = useTranslation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -43,28 +37,32 @@ export default function Login() {
   const [passwordError, setPasswordError] = useState('');
   const [loginError, setLoginError] = useState('');
 
+  // ✅ Check if already logged in or handle initial focus
   useEffect(() => {
-    const backHandler = BackHandler.addEventListener(
-      "hardwareBackPress",
-      () => true // ❌ block back
-    );
-
-    return () => backHandler.remove();
+    const checkLogin = async () => {
+      const token = await AsyncStorage.getItem('authToken');
+      if (token) {
+        // Option to auto-navigate to Home if token exists
+        // navigation.navigate('Home');
+      }
+    };
+    checkLogin();
   }, []);
 
+  // ✅ Validate Email helper
   const validateEmail = (email) => {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return regex.test(email);
+    const re = /\S+@\S+\.\S+/;
+    return re.test(email);
   };
 
   const handleForgotPassword = async () => {
     if (!email.trim()) {
-      setEmailError("This field is required");
+      setEmailError(t('errors.requiredField'));
       return;
     }
 
     if (!validateEmail(email.trim())) {
-      setEmailError("Please enter a valid email");
+      setEmailError(t('auth.invalidEmail'));
       return;
     }
 
@@ -85,24 +83,24 @@ export default function Login() {
       if (response.ok) {
         Toast.show({
           type: "success",
-          text1: "OTP Sent",
-          text2: `OTP sent to ${email}`,
+          text1: t('auth.otpSent'),
+          text2: t('auth.otpSentMessage'),
         });
 
         navigation.navigate("ForgetPassword", { email });
       } else {
         Toast.show({
           type: "error",
-          text1: "Failed",
-          text2: result.message || "Something went wrong!",
+          text1: t('common.failed'), // Check if exists, else "Failed"
+          text2: result.message || t('errors.somethingWentWrong'),
         });
       }
     } catch (error) {
       console.error(error);
       Toast.show({
         type: "error",
-        text1: "Network Error",
-        text2: "Please try again later.",
+        text1: t('errors.networkError'),
+        text2: t('notifications.tryAgainLater'),
       });
     }
   };
@@ -112,17 +110,17 @@ export default function Login() {
     let valid = true;
 
     if (email.trim() === '') {
-      setEmailError('This field is required');
+      setEmailError(t('errors.requiredField'));
       valid = false;
     } else if (!validateEmail(email)) {
-      setEmailError('Please enter a valid email');
+      setEmailError(t('auth.invalidEmail'));
       valid = false;
     } else {
       setEmailError('');
     }
 
     if (password.trim() === '') {
-      setPasswordError('This field is required');
+      setPasswordError(t('errors.requiredField'));
       valid = false;
     } else {
       setPasswordError('');
@@ -146,25 +144,25 @@ export default function Login() {
       if (response.ok) {
         const { token, player: user } = data;
         if (token && user) {
-          await login(token, user, data); // 🔹 Use context login
+          await login(token, user, data);
           console.log('✅ Logged in via AuthProvider');
           navigation.navigate('BottomTab');
         } else {
-          Alert.alert('Login Failed', 'Token or user data not received');
+          Alert.alert(t('auth.login'), 'Token or user data not received');
         }
       } else {
         // Handle specific errors
         if (response.status === 404 || data?.message?.toLowerCase().includes('user') || data?.message?.toLowerCase().includes('email')) {
-          setLoginError('Your email is wrong');
+          setLoginError(t('auth.emailWrong'));
         } else if (response.status === 401 || data?.message?.toLowerCase().includes('password')) {
-          setLoginError('Your password is wrong');
+          setLoginError(t('auth.passwordWrong'));
         } else {
-          setLoginError(data?.message || 'ID / Password is Incorrect');
+          setLoginError(data?.message || t('auth.loginError'));
         }
       }
     } catch (error) {
       console.log('Login error:', error);
-      Alert.alert('Error', 'Something went wrong. Please try again.');
+      Alert.alert(t('common.error'), t('errors.somethingWentWrong'));
     }
   };
 
@@ -172,7 +170,7 @@ export default function Login() {
   return (
     <SafeAreaView style={[styles.container, { paddingTop: insets.top + 30 }]}>
       <LinearGradient colors={['#0f162b', '#0f162b']} style={styles.formContainer}>
-        <AuthHeader title="Sign - In" />
+        <AuthHeader title={t('auth.signInTitle')} />
         {
           loginError !== '' && (
             <View style={styles.loginErrorBox}>
@@ -186,7 +184,7 @@ export default function Login() {
           <MaterialIcons name="email" size={normalizeFont(20)} color="#94A3B8" style={styles.inputIcon} />
           <TextInput
             style={styles.input}
-            placeholder="Enter your Email"
+            placeholder={t('auth.enterEmail')}
             placeholderTextColor="#94A3B8"
             value={email}
             returnKeyType='next'
@@ -206,7 +204,7 @@ export default function Login() {
           <TextInput
             style={styles.input}
             ref={passwordInputRef}
-            placeholder="Enter your Password"
+            placeholder={t('auth.enterPassword')}
             placeholderTextColor="#94A3B8"
             value={password}
             onChangeText={(text) => {
@@ -226,34 +224,34 @@ export default function Login() {
         {passwordError ? <Text style={styles.errorText}>{passwordError}</Text> : null}
 
         <TouchableOpacity onPress={handleForgotPassword} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
-          <Text style={styles.forgotPassword}>Forgot Password</Text>
+          <Text style={styles.forgotPassword}>{t('auth.forgotPasswordTitle')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
-          <Text style={styles.loginButtonText}>Sign - In</Text>
+          <Text style={styles.loginButtonText}>{t('auth.signInTitle')}</Text>
         </TouchableOpacity>
 
         <View style={styles.dividerContainer}>
           <View style={styles.divider} />
-          <Text style={styles.dividerText}>or continue with</Text>
+          <Text style={styles.dividerText}>{t('auth.orContinueWith')}</Text>
           <View style={styles.divider} />
         </View>
 
         <View style={styles.socialContainer}>
-          <TouchableOpacity style={styles.socialButton} onPress={() => Alert.alert('Info', 'Google login coming soon')}>
+          <TouchableOpacity style={styles.socialButton} onPress={() => Alert.alert('Info', t('auth.googleLoginComingSoon'))}>
             <Icon6 name="google" size={normalizeFont(20)} color="#fff" />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.socialButton} onPress={() => Alert.alert('Info', 'Twitter login coming soon')}>
+          <TouchableOpacity style={styles.socialButton} onPress={() => Alert.alert('Info', t('auth.twitterLoginComingSoon'))}>
             <Icon6 name="x-twitter" size={normalizeFont(20)} color="#fff" />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.socialButton} onPress={() => Alert.alert('Info', 'Facebook login coming soon')}>
+          <TouchableOpacity style={styles.socialButton} onPress={() => Alert.alert('Info', t('auth.facebookLoginComingSoon'))}>
             <Icon6 name="facebook" size={normalizeFont(20)} color="#fff" />
           </TouchableOpacity>
         </View>
 
         <TouchableOpacity onPress={() => navigation.navigate('SignUp')} activeOpacity={0.7} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
           <Text style={styles.registerText}>
-            Not a member? <Text style={styles.registerLink}>Register now</Text>
+            {t('auth.notAMember')} <Text style={styles.registerLink}>{t('auth.registerNow')}</Text>
           </Text>
         </TouchableOpacity>
 
